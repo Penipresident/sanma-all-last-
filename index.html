@@ -53,9 +53,16 @@
       <div class="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-0.5 flex-1">
         <span class="text-[10px] font-bold text-slate-400 px-1.5 shrink-0">自席</span>
         <div class="grid grid-cols-3 gap-0.5 flex-1" id="seat-selector">
-          <button type="button" data-seat="0" class="seat-btn py-1 text-xs font-extrabold rounded-md transition-colors bg-cyan-500 text-slate-950">東(起)</button>
-          <button type="button" data-seat="1" class="seat-btn py-1 text-xs font-extrabold rounded-md transition-colors text-slate-400 hover:text-white">南</button>
-          <button type="button" data-seat="2" class="seat-btn py-1 text-xs font-extrabold rounded-md transition-colors text-slate-400 hover:text-white">西</button>
+  <!-- 1. TOP BAR: 起家席・現在の親（西家固定表示）・リセット -->
+  <header class="flex flex-col gap-1.5 shrink-0">
+    <div class="flex items-center justify-between gap-1.5">
+      <!-- 自分の起家基準の席 -->
+      <div class="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-0.5 flex-1">
+        <span class="text-[10px] font-bold text-slate-400 px-1.5 shrink-0">自席</span>
+        <div class="grid grid-cols-3 gap-0.5 flex-1" id="seat-selector">
+          <button type="button" data-seat="0" class="seat-btn py-1 text-xs font-extrabold rounded-md transition-colors bg-cyan-500 text-slate-950">東(子)</button>
+          <button type="button" data-seat="1" class="seat-btn py-1 text-xs font-extrabold rounded-md transition-colors text-slate-400 hover:text-white">南(子)</button>
+          <button type="button" data-seat="2" class="seat-btn py-1 text-xs font-extrabold rounded-md transition-colors text-slate-400 hover:text-white">西(親)</button>
         </div>
       </div>
 
@@ -65,19 +72,7 @@
       </button>
     </div>
 
-    <div class="flex items-center justify-between gap-1.5">
-      <!-- 現在の親 -->
-      <div class="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-0.5 flex-1">
-        <span class="text-[10px] font-bold text-slate-400 px-1.5 shrink-0">今の親</span>
-        <div class="grid grid-cols-3 gap-0.5 flex-1" id="dealer-selector">
-          <button type="button" data-dealer="self" class="dealer-btn py-1 text-xs font-extrabold rounded-md transition-colors bg-amber-500 text-slate-950">自分</button>
-          <button type="button" data-dealer="kamicha" class="dealer-btn py-1 text-xs font-extrabold rounded-md transition-colors text-slate-400 hover:text-white">上家</button>
-          <button type="button" data-dealer="shimocha" class="dealer-btn py-1 text-xs font-extrabold rounded-md transition-colors text-slate-400 hover:text-white">下家</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 2. 場況バー: 本場・供託 -->
+    <!-- 2. 場況バー: 本場・供託・オーラス親表示 -->
     <div class="grid grid-cols-2 gap-1.5">
       <!-- 本場 -->
       <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-lg px-2 py-1">
@@ -99,33 +94,33 @@
       </div>
     </div>
 
-    <!-- 3. 3人の持ち点入力エリア -->
+    <!-- 3. 3人の持ち点入力エリア（左:上家 / 中央:自分 / 右:下家） -->
     <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-1.5">
       <div class="grid grid-cols-3 gap-1.5">
-        <!-- 自分 -->
-        <div id="box-self" class="relative flex flex-col items-center bg-slate-950 border-2 border-cyan-500/70 rounded-lg p-1.5 transition-all">
-          <div class="flex items-center justify-between w-full mb-0.5">
-            <span class="text-[11px] font-black text-cyan-400">自分 <span id="seat-badge-self" class="text-[9px] px-1 rounded bg-cyan-950 text-cyan-300">東</span></span>
-            <span id="auto-badge-self" class="hidden text-[9px] font-bold px-1 rounded bg-slate-800 text-slate-400">自動</span>
-          </div>
-          <input id="score-self" type="text" inputmode="decimal" value="35.0"
-            class="score-input w-full text-center bg-transparent text-xl font-black text-white tabular-nums focus:outline-none" />
-        </div>
-
-        <!-- 上家 -->
+        <!-- 上家 (左) -->
         <div id="box-kamicha" class="relative flex flex-col items-center bg-slate-950 border border-slate-700 rounded-lg p-1.5 transition-all">
           <div class="flex items-center justify-between w-full mb-0.5">
-            <span class="text-[11px] font-bold text-slate-300">上家 <span id="seat-badge-kamicha" class="text-[9px] px-1 rounded bg-slate-800 text-slate-400">西</span></span>
+            <span class="text-[11px] font-bold text-slate-300 flex items-center gap-0.5">上家 <span id="seat-badge-kamicha" class="text-[9px] px-1 rounded bg-slate-800 text-slate-400">西</span><span id="dealer-badge-kamicha" class="text-[9px] px-1 rounded bg-amber-500 text-slate-950 font-black">親</span></span>
             <span id="auto-badge-kamicha" class="hidden text-[9px] font-bold px-1 rounded bg-slate-800 text-slate-400">自動</span>
           </div>
           <input id="score-kamicha" type="text" inputmode="decimal" value="35.0"
             class="score-input w-full text-center bg-transparent text-xl font-black text-white tabular-nums focus:outline-none" />
         </div>
 
-        <!-- 下家 -->
+        <!-- 自分 (中央・強調) -->
+        <div id="box-self" class="relative flex flex-col items-center bg-cyan-950/25 border-2 border-cyan-500/80 rounded-lg p-1.5 transition-all">
+          <div class="flex items-center justify-between w-full mb-0.5">
+            <span class="text-[11px] font-black text-cyan-400 flex items-center gap-0.5">自分 <span id="seat-badge-self" class="text-[9px] px-1 rounded bg-cyan-950 text-cyan-300">東</span><span id="dealer-badge-self" class="hidden text-[9px] px-1 rounded bg-amber-500 text-slate-950 font-black">親</span></span>
+            <span id="auto-badge-self" class="hidden text-[9px] font-bold px-1 rounded bg-slate-800 text-slate-400">自動</span>
+          </div>
+          <input id="score-self" type="text" inputmode="decimal" value="35.0"
+            class="score-input w-full text-center bg-transparent text-xl font-black text-white tabular-nums focus:outline-none" />
+        </div>
+
+        <!-- 下家 (右) -->
         <div id="box-shimocha" class="relative flex flex-col items-center bg-slate-950 border border-slate-700 rounded-lg p-1.5 transition-all">
           <div class="flex items-center justify-between w-full mb-0.5">
-            <span class="text-[11px] font-bold text-slate-300">下家 <span id="seat-badge-shimocha" class="text-[9px] px-1 rounded bg-slate-800 text-slate-400">南</span></span>
+            <span class="text-[11px] font-bold text-slate-300 flex items-center gap-0.5">下家 <span id="seat-badge-shimocha" class="text-[9px] px-1 rounded bg-slate-800 text-slate-400">南</span><span id="dealer-badge-shimocha" class="hidden text-[9px] px-1 rounded bg-amber-500 text-slate-950 font-black">親</span></span>
             <span id="auto-badge-shimocha" class="hidden text-[9px] font-bold px-1 rounded bg-slate-800 text-slate-400">自動</span>
           </div>
           <input id="score-shimocha" type="text" inputmode="decimal" value="35.0"
@@ -141,10 +136,15 @@
     </div>
   </header>
 
-  <!-- 4. 結果表示エリア（残り画面スペースすべてを使用） -->
-  <main id="results-container" class="flex-1 flex flex-col justify-center gap-2 my-1.5 min-h-0 overflow-hidden">
+  <!-- 4. 結果表示エリア（逆転条件 or 1着防衛） -->
+  <main id="results-container" class="flex-1 flex flex-col justify-center gap-1.5 my-1 min-h-0 overflow-hidden">
     <!-- JSで動的にカードを描画 -->
   </main>
+
+  <!-- 5. 下部エリア：横移動による着順変動（結論のみ） -->
+  <footer id="sideways-container" class="shrink-0 bg-slate-900/95 border border-slate-800 rounded-xl px-2.5 py-1.5">
+    <!-- JSで動的に描画 -->
+  </footer>
 
   <script>
     /**
@@ -232,10 +232,9 @@
     const PLAYERS = ['self', 'kamicha', 'shimocha'];
     const PLAYER_LABELS = { self: '自分', kamicha: '上家', shimocha: '下家' };
 
-    // アプリ状態
+    // アプリ状態（オーラス南3局固定のため、親は常に西家＝seatIndex 2）
     const state = {
-      selfSeat: 0, // 0:東(起家), 1:南, 2:西
-      dealer: 'self', // 'self' | 'kamicha' | 'shimocha'
+      selfSeat: 0, // 0:東(起家), 1:南, 2:西(オーラス親)
       honba: 0,
       kyotaku: 0,
       scores: {
@@ -243,7 +242,6 @@
         kamicha: 35.0,
         shimocha: 35.0
       },
-      // 編集履歴 (直近2つを保持し、残り1つを自動補完する)
       editedOrder: [],
       autoTarget: null
     };
@@ -261,16 +259,16 @@
     };
     const autoBadges = {
       self: document.getElementById('auto-badge-self'),
-      kamicha: document.getElementById('auto-badge-kamicha'),
-      shimocha: document.getElementById('auto-badge-shimocha')
-    };
-
-    // 起家基準の席インデックスを取得
+    // 起家基準の席インデックスを取得 (0:東, 1:南, 2:西)
     function getSeatIndex(playerKey) {
-      // 反時計回り: 自分(selfSeat) -> 下家((selfSeat+1)%3) -> 上家((selfSeat+2)%3)
       if (playerKey === 'self') return state.selfSeat;
       if (playerKey === 'shimocha') return (state.selfSeat + 1) % 3;
       return (state.selfSeat + 2) % 3;
+    }
+
+    // オーラス（南3局）の親プレイヤーキーを取得（常に西家＝seatIndex 2）
+    function getDealerKey() {
+      return PLAYERS.find(k => getSeatIndex(k) === 2);
     }
 
     // 数値パース (全角数字や余計な文字の簡易サニタイズ対応)
@@ -335,13 +333,14 @@
       const targetPts = Math.round(state.scores[targetKey] * 1000);
       const mySeat = getSeatIndex('self');
       const targetSeat = getSeatIndex(targetKey);
+      const dealerKey = getDealerKey();
 
       const honbaTotal = state.honba * 200;
       const honbaEach = state.honba * 100;
       const kyotakuPts = state.kyotaku * 1000;
 
-      const amIDealer = state.dealer === 'self';
-      const isTargetDealer = state.dealer === targetKey;
+      const amIDealer = dealerKey === 'self';
+      const isTargetDealer = dealerKey === targetKey;
 
       const ronTable = amIDealer ? RON_TABLE_DEALER : RON_TABLE_CHILD;
       const tsumoTable = amIDealer ? TSUMO_TABLE_DEALER : TSUMO_TABLE_CHILD;
@@ -423,13 +422,14 @@
       const rivalPts = Math.round(state.scores[rivalKey] * 1000);
       const mySeat = getSeatIndex('self');
       const rivalSeat = getSeatIndex(rivalKey);
+      const dealerKey = getDealerKey();
 
       const honbaTotal = state.honba * 200;
       const honbaEach = state.honba * 100;
       const kyotakuPts = state.kyotaku * 1000;
 
-      const isRivalDealer = state.dealer === rivalKey;
-      const amIDealer = state.dealer === 'self';
+      const isRivalDealer = dealerKey === rivalKey;
+      const amIDealer = dealerKey === 'self';
 
       const ronTable = isRivalDealer ? RON_TABLE_DEALER : RON_TABLE_CHILD;
       const tsumoTable = isRivalDealer ? TSUMO_TABLE_DEALER : TSUMO_TABLE_CHILD;
@@ -470,10 +470,142 @@
       return pts.toLocaleString('ja-JP');
     }
 
+    // 横移動（上家・下家間のロン、または上家・下家のツモ）による自分の着落ち限界計算
+    function calcSidewaysDropSummary(myRank) {
+      if (myRank === 3) {
+        return {
+          status: 'safe',
+          badge: '着落ちなし',
+          badgeClass: 'bg-slate-800 text-slate-300',
+          text: '現在3着のため、他家同士の横移動による着順ダウンはありません'
+        };
+      }
+
+      const dealerKey = getDealerKey();
+      const honbaTotal = state.honba * 200;
+      const honbaEach = state.honba * 100;
+      const kyotakuPts = state.kyotaku * 1000;
+
+      const baseScores = {
+        self: Math.round(state.scores.self * 1000),
+        kamicha: Math.round(state.scores.kamicha * 1000),
+        shimocha: Math.round(state.scores.shimocha * 1000)
+      };
+
+      // アガリ後の自分の順位を返す helper
+      function getRankAfter(afterPts) {
+        const list = PLAYERS.map(k => ({
+          key: k,
+          pts: afterPts[k],
+          seat: getSeatIndex(k)
+        })).sort((a, b) => (b.pts !== a.pts ? b.pts - a.pts : a.seat - b.seat));
+        return list.findIndex(x => x.key === 'self') + 1;
+      }
+
+      const scenarios = [];
+
+      // 1) 上家 -> 下家 ロン / 2) 下家 -> 上家 ロン
+      const ronPairs = [
+        { winner: 'kamicha', loser: 'shimocha', title: '上家→下家ロン' },
+        { winner: 'shimocha', loser: 'kamicha', title: '下家→上家ロン' }
+      ];
+
+      ronPairs.forEach(pair => {
+        const isWinDealer = dealerKey === pair.winner;
+        const table = isWinDealer ? RON_TABLE_DEALER : RON_TABLE_CHILD;
+        let maxSafe = null;
+        let firstDrop = null;
+
+        for (const hand of table) {
+          const after = { ...baseScores };
+          after[pair.winner] += hand.pts + honbaTotal + kyotakuPts;
+          after[pair.loser] -= hand.pts + honbaTotal;
+          const newRank = getRankAfter(after);
+          if (newRank > myRank) {
+            firstDrop = hand;
+            break;
+          }
+          maxSafe = hand;
+        }
+
+        if (firstDrop) {
+          scenarios.push({
+            title: pair.title,
+            maxSafe,
+            firstDrop
+          });
+        }
+      });
+
+      // 3) 上家ツモ / 4) 下家ツモ（自分もツモられ支払いで減少する点に注意）
+      ['kamicha', 'shimocha'].forEach(winner => {
+        const isWinDealer = dealerKey === winner;
+        const table = isWinDealer ? TSUMO_TABLE_DEALER : TSUMO_TABLE_CHILD;
+        const amIDealer = dealerKey === 'self';
+        let maxSafe = null;
+        let firstDrop = null;
+
+        for (const hand of table) {
+          const after = { ...baseScores };
+          after[winner] += hand.total + honbaTotal + kyotakuPts;
+
+          PLAYERS.forEach(p => {
+            if (p === winner) return;
+            const pay = isWinDealer
+              ? hand.allPay
+              : (dealerKey === p ? hand.dealerPay : hand.childPay);
+            after[p] -= pay + honbaEach;
+          });
+
+          const newRank = getRankAfter(after);
+          if (newRank > myRank) {
+            firstDrop = hand;
+            break;
+          }
+          maxSafe = hand;
+        }
+
+        if (firstDrop) {
+          scenarios.push({
+            title: `${PLAYER_LABELS[winner]}ツモ`,
+            maxSafe,
+            firstDrop
+          });
+        }
+      });
+
+      if (scenarios.length === 0) {
+        return {
+          status: 'safe',
+          badge: '横移動セーフ',
+          badgeClass: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40',
+          text: `役満級の横移動が起きても現在の${myRank}着をキープできます`
+        };
+      }
+
+      // 最も着落ちしやすい（危険度が最も低い打点＝最小許容上限の）ケースを最大2件まで簡潔表示
+      const itemsHtml = scenarios.slice(0, 2).map(s => {
+        const limitText = s.maxSafe
+          ? `<span class="text-cyan-300 font-black">${s.maxSafe.label}</span>まで耐え`
+          : `<span class="text-rose-400 font-black">${s.firstDrop.label}</span>で即着落ち`;
+        return `<span class="inline-flex items-center gap-1 bg-slate-950 border border-slate-800 rounded px-1.5 py-0.5 text-[11px] text-slate-200"><span class="text-slate-400 font-bold">${s.title}:</span>${limitText}</span>`;
+      }).join(' ');
+
+      const moreCount = scenarios.length > 2 ? `<span class="text-[10px] text-slate-400 font-bold">他${scenarios.length - 2}件</span>` : '';
+
+      return {
+        status: 'warn',
+        badge: `${myRank}着維持ライン`,
+        badgeClass: 'bg-amber-500/20 text-amber-300 border border-amber-500/40',
+        html: `${itemsHtml} ${moreCount}`
+      };
+    }
+
     // 条件行のHTML生成
     function renderConditionRow(typeLabel, badgeColor, rawMin, handItem, isTsumo = false) {
-      const minActual = handItem ? handItem.pts || handItem.total : null;
-      const isOkAny = !isTsumo ? rawMin === 0 : (handItem && handItem.total === (state.dealer === 'self' ? 1000 : 800));
+      const dealerKey = getDealerKey();
+      const amIDealer = dealerKey === 'self';
+      const isOkAny = !isTsumo ? rawMin === 0 : (handItem && handItem.total === (amIDealer ? 1000 : 800));
 
       if (isOkAny && handItem) {
         return `
@@ -515,10 +647,18 @@
     }
 
     function render() {
-      // 席バッジ更新
+      const dealerKey = getDealerKey();
+
+      // 席バッジ・親バッジ更新
       PLAYERS.forEach(p => {
         const sIdx = getSeatIndex(p);
         document.getElementById(`seat-badge-${p}`).textContent = SEAT_NAMES[sIdx];
+        const dBadge = document.getElementById(`dealer-badge-${p}`);
+        if (p === dealerKey) {
+          dBadge.classList.remove('hidden');
+        } else {
+          dBadge.classList.add('hidden');
+        }
       });
 
       // 合計点チェック
@@ -551,9 +691,25 @@
       const myRankIdx = ranking.findIndex(r => r.key === 'self');
       const myRank = myRankIdx + 1;
 
+      const roleText = dealerKey === 'self' ? '親番' : '子番';
       const rankColors = ['text-amber-400', 'text-cyan-400', 'text-rose-400'];
       const rankSummaryEl = document.getElementById('rank-summary');
-      rankSummaryEl.innerHTML = `現在: <span class="${rankColors[myRankIdx]} font-black text-xs">${myRank}着</span> (${ranking.map((r, i) => `${i + 1}:${r.label}`).join(' / ')})`;
+      rankSummaryEl.innerHTML = `現在: <span class="${rankColors[myRankIdx]} font-black text-xs">${myRank}着</span> (${roleText} / ${ranking.map((r, i) => `${i + 1}:${r.label}`).join('・')})`;
+
+      // 下部：横移動による着順変動（結論のみ）を描画
+      const sidewaysEl = document.getElementById('sideways-container');
+      const sw = calcSidewaysDropSummary(myRank);
+      sidewaysEl.innerHTML = `
+        <div class="flex items-center justify-between gap-1.5 flex-wrap">
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-[10px] font-black text-slate-400">横移動</span>
+            <span class="text-[10px] font-black px-1.5 py-0.5 rounded ${sw.badgeClass}">${sw.badge}</span>
+          </div>
+          <div class="flex-1 text-right truncate">
+            ${sw.html ? sw.html : `<span class="text-[11px] font-bold text-slate-300">${sw.text}</span>`}
+          </div>
+        </div>
+      `;
 
       const container = document.getElementById('results-container');
       container.innerHTML = '';
@@ -667,21 +823,21 @@
       });
     });
 
-    // 2. 現在の親選択
-    document.querySelectorAll('.dealer-btn').forEach(btn => {
+    // 1. 自席選択（選んだ席に応じて上家・下家とオーラス親＝西家が自動確定）
+    document.querySelectorAll('.seat-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        state.dealer = btn.dataset.dealer;
-        document.querySelectorAll('.dealer-btn').forEach(b => {
-          const active = b.dataset.dealer === state.dealer;
+        state.selfSeat = parseInt(btn.dataset.seat, 10);
+        document.querySelectorAll('.seat-btn').forEach(b => {
+          const active = parseInt(b.dataset.seat, 10) === state.selfSeat;
           b.className = active
-            ? 'dealer-btn py-1 text-xs font-extrabold rounded-md transition-colors bg-amber-500 text-slate-950'
-            : 'dealer-btn py-1 text-xs font-extrabold rounded-md transition-colors text-slate-400 hover:text-white';
+            ? 'seat-btn py-1 text-xs font-extrabold rounded-md transition-colors bg-cyan-500 text-slate-950'
+            : 'seat-btn py-1 text-xs font-extrabold rounded-md transition-colors text-slate-400 hover:text-white';
         });
         render();
       });
     });
 
-    // 3. 本場・供託ステップボタン
+    // 2. 本場・供託ステップボタン
     document.querySelectorAll('.step-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const target = btn.dataset.target;
