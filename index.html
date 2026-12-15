@@ -1,889 +1,1098 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>雀魂三麻 オーラス計算機</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
-  <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-    html, body {
-      margin: 0;
-      padding: 0;
-      height: 100dvh;
-      width: 100vw;
-      overflow: hidden;
-      background-color: #090d16;
-      color: #f8fafc;
-      font-family: 'Inter', 'Noto Sans JP', sans-serif;
-    }
-    input[type="number"], input[type="text"] {
-      user-select: text;
-      -moz-appearance: textfield;
-    }
-    input::-webkit-outer-spin-button,
-    input::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-    }
-    /* Custom subtle scrollbar only if extreme small screen */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>雀魂三麻 オーラス1位獲得条件</title>
+<style>
+  :root {
+    --bg: #0b111e;
+    --panel: #151e32;
+    --panel-border: #2a3958;
+    --felt: #134e31;
+    --felt-dark: #0c3520;
+    --felt-border: #1e6b45;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --gold: #facc15;
+    --gold-grad-top: #fde047;
+    --gold-grad-bot: #ca8a04;
+    --danger: #ef4444;
+    --ok: #34d399;
+    --box-bg: #0f172a;
+  }
+
+  * {
+    box-sizing: border-box;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+    user-select: none;
+  }
+
+  .app {
+    height: 100dvh;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: env(safe-area-inset-top, 6px) 8px env(safe-area-inset-bottom, 6px);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* 上部バー: 自席・本場・供託・リセット */
+  .top-bar {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .seg-group {
+    display: flex;
+    background: #0b111e;
+    border-radius: 7px;
+    padding: 2px;
+    border: 1px solid var(--panel-border);
+    flex: 1;
+  }
+
+  .seg-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 2px;
+    border-radius: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .seg-btn.active {
+    background: var(--accent);
+    color: #09101d;
+  }
+
+  .reset-btn {
+    background: #1e293b;
+    color: var(--text);
+    border: 1px solid var(--panel-border);
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .counter-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .counter-box {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0b111e;
+    border: 1px solid var(--panel-border);
+    border-radius: 7px;
+    padding: 3px 6px;
+  }
+
+  .counter-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .counter-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cnt-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    border: 1px solid var(--panel-border);
+    background: #1e293b;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .cnt-val {
+    font-size: 14px;
+    font-weight: 800;
+    min-width: 16px;
+    text-align: center;
+    color: var(--gold);
+  }
+
+  /* 素点入力エリア（左:上家 / 中:自分 / 右:下家） */
+  .score-area {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .player-card {
+    background: #0b111e;
+    border: 1.5px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 5px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    position: relative;
+  }
+
+  .player-card.me {
+    border-color: var(--accent);
+    background: #0e1a2f;
+  }
+
+  .p-head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    width: 100%;
+  }
+
+  .p-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .player-card.me .p-name {
+    color: var(--accent);
+  }
+
+  .wind-badge {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: #1e293b;
+    color: var(--text);
+  }
+
+  .wind-badge.oya {
+    background: #b91c1c;
+    color: #fff;
+  }
+
+  .score-input {
+    width: 100%;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: #162238;
+    color: #fff;
+    font-size: 20px;
+    font-weight: 800;
+    text-align: center;
+    padding: 4px 2px;
+    outline: none;
+    user-select: text;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .score-input:focus {
+    border-color: var(--gold);
+    background: #1e2e4a;
+  }
+
+  .score-input.auto-calc {
+    color: #7dd3fc;
+    background: #111b2e;
+  }
+
+  .p-sub {
+    font-size: 10px;
+    color: var(--muted);
+    height: 13px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .auto-tag {
+    font-size: 9px;
+    background: #0369a1;
+    color: #e0f2fe;
+    padding: 0 4px;
+    border-radius: 3px;
+    font-weight: 700;
+  }
+
+  .meta-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 0 2px;
+  }
+
+  .rank-pill {
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .sum-pill.warn {
+    color: #fbbf24;
+    font-weight: 700;
+  }
+
+  /* MJ風 1位獲得条件エリア */
+  .mj-panel {
+    flex: 1;
+    background: radial-gradient(circle at 50% 45%, var(--felt) 0%, var(--felt-dark) 100%);
+    border: 2px solid #475569;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .mj-title {
+    background: linear-gradient(180deg, #334155 0%, #0f172a 100%);
+    color: #fff;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    padding: 4px 0;
+    border-bottom: 1px solid #64748b;
+    flex-shrink: 0;
+  }
+
+  .mj-subbar {
+    background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+    color: #0f172a;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 900;
+    padding: 2px 0;
+    border-bottom: 1px solid #475569;
+    flex-shrink: 0;
+  }
+
+  .mj-table {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 8px 8px 6px;
+    position: relative;
+    min-height: 0;
+  }
+
+  /* 卓中央の装飾ライン */
+  .center-compass {
+    position: absolute;
+    top: 34%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 84px;
+    height: 46px;
+    border: 2px solid rgba(255, 255, 255, 0.22);
+    border-radius: 6px;
+    background: rgba(10, 35, 22, 0.55);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .compass-kyoku {
+    font-size: 11px;
+    font-weight: 900;
+    color: #fde047;
+    letter-spacing: 0.05em;
+  }
+
+  .compass-role {
+    font-size: 10px;
+    font-weight: 700;
+    color: #cbd5e1;
+  }
+
+  /* 上家・下家の対峙エリア */
+  .rivals-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    z-index: 1;
+  }
+
+  .rival-col {
+    width: 44%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .mj-nameplate {
+    width: 100%;
+    background: rgba(9, 13, 22, 0.92);
+    border: 1.5px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 4px 6px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+  }
+
+  .mj-nameplate.target1 {
+    border-color: var(--gold);
+  }
+
+  .np-top {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 900;
+    color: #fff;
+  }
+
+  .np-rank {
+    font-size: 10px;
+    padding: 0 4px;
+    border-radius: 3px;
+    background: #334155;
+    color: #f8fafc;
+  }
+
+  .np-rank.r1 {
+    background: var(--gold);
+    color: #0f172a;
+  }
+
+  .np-diff {
+    font-size: 11px;
+    font-weight: 800;
+    margin-top: 1px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .diff-minus { color: #fca5a5; }
+  .diff-plus { color: #6ee7b7; }
+  .diff-even { color: #fde047; }
+
+  /* 赤矢印＋条件テキスト */
+  .arrow-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    margin-top: 2px;
+  }
+
+  .arrow-svg {
+    width: 56px;
+    height: 26px;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.7));
+  }
+
+  .cond-text {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 1px 3px #000, 0 0 6px #000;
+    line-height: 1.25;
+    margin-top: 2px;
+  }
+
+  .cond-sub {
+    display: block;
+    font-size: 11px;
+    font-weight: 800;
+    color: #fde047;
+  }
+
+  .cond-ok {
+    color: #6ee7b7;
+  }
+
+  /* 自家プレート */
+  .self-row {
+    display: flex;
+    justify-content: center;
+    z-index: 1;
+    margin-top: 2px;
+  }
+
+  .self-plate {
+    width: 46%;
+    background: rgba(9, 13, 22, 0.95);
+    border: 1.5px solid var(--accent);
+    border-radius: 6px;
+    padding: 4px 8px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+  }
+
+  .self-plate-title {
+    font-size: 13px;
+    font-weight: 900;
+    color: #fff;
+  }
+
+  .self-plate-sub {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  /* ツモアガリ帯 */
+  .tsumo-bar {
+    background: linear-gradient(180deg, var(--gold-grad-top) 0%, var(--gold-grad-bot) 100%);
+    color: #0f172a;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 900;
+    padding: 3px 0;
+    border-top: 1px solid #fef08a;
+    border-bottom: 1px solid #854d0e;
+    flex-shrink: 0;
+  }
+
+  .tsumo-body {
+    background: rgba(7, 28, 17, 0.92);
+    padding: 7px 10px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .tsumo-main {
+    font-size: 15px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 1px 2px #000;
+  }
+
+  .tsumo-sub {
+    font-size: 11px;
+    font-weight: 800;
+    color: #fde047;
+    margin-top: 1px;
+  }
+</style>
 </head>
-<body class="flex flex-col justify-between p-2 sm:p-3 max-w-md mx-auto">
-
-  <!-- 1. TOP BAR: 起家席・現在の親・リセット -->
-  <header class="flex flex-col gap-1.5 shrink-0">
-    <div class="flex items-center justify-between gap-1.5">
-      <!-- 自分の起家基準の席 -->
-      <div class="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-0.5 flex-1">
-        <span class="text-[10px] font-bold text-slate-400 px-1.5 shrink-0">自席</span>
-        <div class="grid grid-cols-3 gap-0.5 flex-1" id="seat-selector">
-  <!-- 1. TOP BAR: 起家席・現在の親（西家固定表示）・リセット -->
-  <header class="flex flex-col gap-1.5 shrink-0">
-    <div class="flex items-center justify-between gap-1.5">
-      <!-- 自分の起家基準の席 -->
-      <div class="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-0.5 flex-1">
-        <span class="text-[10px] font-bold text-slate-400 px-1.5 shrink-0">自席</span>
-        <div class="grid grid-cols-3 gap-0.5 flex-1" id="seat-selector">
-          <button type="button" data-seat="0" class="seat-btn py-1 text-xs font-extrabold rounded-md transition-colors bg-cyan-500 text-slate-950">東(子)</button>
-          <button type="button" data-seat="1" class="seat-btn py-1 text-xs font-extrabold rounded-md transition-colors text-slate-400 hover:text-white">南(子)</button>
-          <button type="button" data-seat="2" class="seat-btn py-1 text-xs font-extrabold rounded-md transition-colors text-slate-400 hover:text-white">西(親)</button>
-        </div>
+<body>
+<div class="app">
+  <!-- 上部設定バー -->
+  <div class="top-bar">
+    <div class="row">
+      <div class="seg-group" id="seatGroup">
+        <button type="button" class="seg-btn active" data-seat="0">自席:東(起家)</button>
+        <button type="button" class="seg-btn" data-seat="1">自席:南</button>
+        <button type="button" class="seg-btn" data-seat="2">自席:西(親)</button>
       </div>
-
-      <!-- リセットボタン -->
-      <button type="button" id="reset-btn" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 rounded-lg text-[11px] font-bold text-slate-300 shrink-0 transition">
-        リセット
-      </button>
+      <button type="button" class="reset-btn" id="resetBtn">リセット</button>
     </div>
-
-    <!-- 2. 場況バー: 本場・供託・オーラス親表示 -->
-    <div class="grid grid-cols-2 gap-1.5">
-      <!-- 本場 -->
-      <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-lg px-2 py-1">
-        <span class="text-[11px] font-bold text-slate-400">本場</span>
-        <div class="flex items-center gap-1">
-          <button type="button" data-target="honba" data-delta="-1" class="step-btn w-6 h-6 rounded bg-slate-800 active:bg-slate-700 text-slate-200 font-black text-sm flex items-center justify-center">-</button>
-          <span id="honba-val" class="w-5 text-center text-sm font-black text-cyan-400 tabular-nums">0</span>
-          <button type="button" data-target="honba" data-delta="1" class="step-btn w-6 h-6 rounded bg-slate-800 active:bg-slate-700 text-slate-200 font-black text-sm flex items-center justify-center">+</button>
+    <div class="row">
+      <div class="counter-wrap">
+        <div class="counter-box">
+          <span class="counter-label">本場(200)</span>
+          <div class="counter-ctrl">
+            <button type="button" class="cnt-btn" data-target="honba" data-delta="-1">−</button>
+            <span class="cnt-val" id="honbaVal">0</span>
+            <button type="button" class="cnt-btn" data-target="honba" data-delta="1">＋</button>
+          </div>
         </div>
-      </div>
-      <!-- 供託 -->
-      <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-lg px-2 py-1">
-        <span class="text-[11px] font-bold text-slate-400">供託</span>
-        <div class="flex items-center gap-1">
-          <button type="button" data-target="kyotaku" data-delta="-1" class="step-btn w-6 h-6 rounded bg-slate-800 active:bg-slate-700 text-slate-200 font-black text-sm flex items-center justify-center">-</button>
-          <span id="kyotaku-val" class="w-5 text-center text-sm font-black text-amber-400 tabular-nums">0</span>
-          <button type="button" data-target="kyotaku" data-delta="1" class="step-btn w-6 h-6 rounded bg-slate-800 active:bg-slate-700 text-slate-200 font-black text-sm flex items-center justify-center">+</button>
+        <div class="counter-box">
+          <span class="counter-label">供託(1000)</span>
+          <div class="counter-ctrl">
+            <button type="button" class="cnt-btn" data-target="kyotaku" data-delta="-1">−</button>
+            <span class="cnt-val" id="kyotakuVal">0</span>
+            <button type="button" class="cnt-btn" data-target="kyotaku" data-delta="1">＋</button>
+          </div>
         </div>
       </div>
     </div>
+  </div>
 
-    <!-- 3. 3人の持ち点入力エリア（左:上家 / 中央:自分 / 右:下家） -->
-    <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-1.5">
-      <div class="grid grid-cols-3 gap-1.5">
-        <!-- 上家 (左) -->
-        <div id="box-kamicha" class="relative flex flex-col items-center bg-slate-950 border border-slate-700 rounded-lg p-1.5 transition-all">
-          <div class="flex items-center justify-between w-full mb-0.5">
-            <span class="text-[11px] font-bold text-slate-300 flex items-center gap-0.5">上家 <span id="seat-badge-kamicha" class="text-[9px] px-1 rounded bg-slate-800 text-slate-400">西</span><span id="dealer-badge-kamicha" class="text-[9px] px-1 rounded bg-amber-500 text-slate-950 font-black">親</span></span>
-            <span id="auto-badge-kamicha" class="hidden text-[9px] font-bold px-1 rounded bg-slate-800 text-slate-400">自動</span>
-          </div>
-          <input id="score-kamicha" type="text" inputmode="decimal" value="35.0"
-            class="score-input w-full text-center bg-transparent text-xl font-black text-white tabular-nums focus:outline-none" />
+  <!-- 素点入力エリア（左:上家 / 中:自分 / 右:下家） -->
+  <div class="score-area">
+    <div class="score-grid">
+      <!-- 上家（左） -->
+      <div class="player-card" id="cardKami">
+        <div class="p-head">
+          <span class="p-name">上家</span>
+          <span class="wind-badge" id="windKami">西</span>
         </div>
-
-        <!-- 自分 (中央・強調) -->
-        <div id="box-self" class="relative flex flex-col items-center bg-cyan-950/25 border-2 border-cyan-500/80 rounded-lg p-1.5 transition-all">
-          <div class="flex items-center justify-between w-full mb-0.5">
-            <span class="text-[11px] font-black text-cyan-400 flex items-center gap-0.5">自分 <span id="seat-badge-self" class="text-[9px] px-1 rounded bg-cyan-950 text-cyan-300">東</span><span id="dealer-badge-self" class="hidden text-[9px] px-1 rounded bg-amber-500 text-slate-950 font-black">親</span></span>
-            <span id="auto-badge-self" class="hidden text-[9px] font-bold px-1 rounded bg-slate-800 text-slate-400">自動</span>
-          </div>
-          <input id="score-self" type="text" inputmode="decimal" value="35.0"
-            class="score-input w-full text-center bg-transparent text-xl font-black text-white tabular-nums focus:outline-none" />
-        </div>
-
-        <!-- 下家 (右) -->
-        <div id="box-shimocha" class="relative flex flex-col items-center bg-slate-950 border border-slate-700 rounded-lg p-1.5 transition-all">
-          <div class="flex items-center justify-between w-full mb-0.5">
-            <span class="text-[11px] font-bold text-slate-300 flex items-center gap-0.5">下家 <span id="seat-badge-shimocha" class="text-[9px] px-1 rounded bg-slate-800 text-slate-400">南</span><span id="dealer-badge-shimocha" class="hidden text-[9px] px-1 rounded bg-amber-500 text-slate-950 font-black">親</span></span>
-            <span id="auto-badge-shimocha" class="hidden text-[9px] font-bold px-1 rounded bg-slate-800 text-slate-400">自動</span>
-          </div>
-          <input id="score-shimocha" type="text" inputmode="decimal" value="35.0"
-            class="score-input w-full text-center bg-transparent text-xl font-black text-white tabular-nums focus:outline-none" />
-        </div>
+        <input type="text" inputmode="decimal" class="score-input" id="inKami" value="35.0" aria-label="上家持ち点">
+        <div class="p-sub" id="subKami">35,000点</div>
       </div>
 
-      <!-- 合計点チェック表示 -->
-      <div class="flex items-center justify-between px-1 pt-1 text-[10px] font-bold text-slate-400">
-        <span id="rank-summary" class="text-slate-300">現在: 1着 (同点起家優先)</span>
-        <span id="total-check" class="tabular-nums">合計: 105.0 (基準通り)</span>
+      <!-- 自分（中央） -->
+      <div class="player-card me" id="cardSelf">
+        <div class="p-head">
+          <span class="p-name">自分</span>
+          <span class="wind-badge" id="windSelf">東</span>
+        </div>
+        <input type="text" inputmode="decimal" class="score-input" id="inSelf" value="35.0" aria-label="自分持ち点">
+        <div class="p-sub" id="subSelf">35,000点</div>
+      </div>
+
+      <!-- 下家（右） -->
+      <div class="player-card" id="cardShimo">
+        <div class="p-head">
+          <span class="p-name">下家</span>
+          <span class="wind-badge" id="windShimo">南</span>
+        </div>
+        <input type="text" inputmode="decimal" class="score-input" id="inShimo" value="35.0" aria-label="下家持ち点">
+        <div class="p-sub" id="subShimo">35,000点</div>
       </div>
     </div>
-  </header>
 
-  <!-- 4. 結果表示エリア（逆転条件 or 1着防衛） -->
-  <main id="results-container" class="flex-1 flex flex-col justify-center gap-1.5 my-1 min-h-0 overflow-hidden">
-    <!-- JSで動的にカードを描画 -->
-  </main>
+    <div class="meta-bar">
+      <span class="rank-pill" id="rankSummary">現在: 1位 (起家優先)</span>
+      <span class="sum-pill" id="sumSummary">合計: 105.0 (基準通り)</span>
+    </div>
+  </div>
 
-  <!-- 5. 下部エリア：横移動による着順変動（結論のみ） -->
-  <footer id="sideways-container" class="shrink-0 bg-slate-900/95 border border-slate-800 rounded-xl px-2.5 py-1.5">
-    <!-- JSで動的に描画 -->
-  </footer>
+  <!-- MJ風 1位獲得条件パネル -->
+  <div class="mj-panel">
+    <div class="mj-title" id="panelTitle">1位獲得条件</div>
+    <div class="mj-subbar">ロンアガリ</div>
 
-  <script>
-    /**
-     * 雀魂（三麻）オーラス点数状況判断ロジック
-     * - 初期持ち点: 35,000点 × 3 = 105,000点 (105.0)
-     * - 同点優先順位: 東(0) > 南(1) > 西(2)
-     * - 席の並び (反時計回り): 東(0) -> 下家:南(1) -> 上家:西(2)
-     * - 本場: 1本場 = 200点 (ロン +200 / ツモ 各家100点ずつ計+200)
-     * - 供託: 1本 = +1,000点
-     */
+    <div class="mj-table">
+      <!-- 卓中央インジケータ -->
+      <div class="center-compass">
+        <span class="compass-kyoku">南3局(オーラス)</span>
+        <span class="compass-role" id="roleBadge">自分: 子</span>
+      </div>
 
-    // 雀魂三麻 標準ロン点数表 (点数, 説明ラベル)
-    const RON_TABLE_CHILD = [
-      { pts: 1000, label: '1000' },
-      { pts: 1300, label: '1300' },
-      { pts: 1600, label: '1600' },
-      { pts: 2000, label: '2000' },
-      { pts: 2600, label: '2600' },
-      { pts: 3200, label: '3200' },
-      { pts: 3900, label: '3900' },
-      { pts: 5200, label: '5200' },
-      { pts: 6400, label: '6400' },
-      { pts: 7700, label: '7700' },
-      { pts: 8000, label: '満貫 8000' },
-      { pts: 12000, label: '跳満 12000' },
-      { pts: 16000, label: '倍満 16000' },
-      { pts: 24000, label: '三倍満 24000' },
-      { pts: 32000, label: '役満 32000' }
-    ];
+      <!-- 上家・下家 -->
+      <div class="rivals-row">
+        <!-- 上家 -->
+        <div class="rival-col">
+          <div class="mj-nameplate" id="npKami">
+            <div class="np-top">
+              <span>上家</span>
+              <span class="np-rank" id="npRankKami">3位</span>
+            </div>
+            <div class="np-diff diff-even" id="npDiffKami">点差 ±0</div>
+          </div>
+          <div class="arrow-block">
+            <svg class="arrow-svg" viewBox="0 0 60 30">
+              <path d="M12 2 L24 2 L24 14 L42 14 L42 8 L58 19 L42 30 L42 24 L12 24 Z" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+            </svg>
+            <div class="cond-text" id="condKami">アガれば1位</div>
+          </div>
+        </div>
 
-    const RON_TABLE_DEALER = [
-      { pts: 1500, label: '1500' },
-      { pts: 2000, label: '2000' },
-      { pts: 2400, label: '2400' },
-      { pts: 2900, label: '2900' },
-      { pts: 3900, label: '3900' },
-      { pts: 4800, label: '4800' },
-      { pts: 5800, label: '5800' },
-      { pts: 7700, label: '7700' },
-      { pts: 9600, label: '9600' },
-      { pts: 11600, label: '11600' },
-      { pts: 12000, label: '親満 12000' },
-      { pts: 18000, label: '親跳 18000' },
-      { pts: 24000, label: '親倍 24000' },
-      { pts: 36000, label: '三倍満 36000' },
-      { pts: 48000, label: '役満 48000' }
-    ];
+        <!-- 下家 -->
+        <div class="rival-col">
+          <div class="mj-nameplate" id="npShimo">
+            <div class="np-top">
+              <span>下家</span>
+              <span class="np-rank" id="npRankShimo">2位</span>
+            </div>
+            <div class="np-diff diff-even" id="npDiffShimo">点差 ±0</div>
+          </div>
+          <div class="arrow-block">
+            <svg class="arrow-svg" viewBox="0 0 60 30">
+              <path d="M48 2 L36 2 L36 14 L18 14 L18 8 L2 19 L18 30 L18 24 L48 24 Z" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+            </svg>
+            <div class="cond-text" id="condShimo">アガれば1位</div>
+          </div>
+        </div>
+      </div>
 
-    // 雀魂三麻 標準ツモ点数表 (三麻ツモ損実収支ベース)
-    // 子ツモ: childPay(子支払), dealerPay(親支払), total(自分の獲得素点)
-    const TSUMO_TABLE_CHILD = [
-      { childPay: 300, dealerPay: 500, total: 800, label: '300/500' },
-      { childPay: 400, dealerPay: 700, total: 1100, label: '400/700' },
-      { childPay: 500, dealerPay: 1000, total: 1500, label: '500/1000' },
-      { childPay: 700, dealerPay: 1300, total: 2000, label: '700/1300' },
-      { childPay: 800, dealerPay: 1600, total: 2400, label: '800/1600' },
-      { childPay: 1000, dealerPay: 2000, total: 3000, label: '1000/2000' },
-      { childPay: 1300, dealerPay: 2600, total: 3900, label: '1300/2600' },
-      { childPay: 1600, dealerPay: 3200, total: 4800, label: '1600/3200' },
-      { childPay: 2000, dealerPay: 4000, total: 6000, label: '満貫 2000/4000' },
-      { childPay: 3000, dealerPay: 6000, total: 9000, label: '跳満 3000/6000' },
-      { childPay: 4000, dealerPay: 8000, total: 12000, label: '倍満 4000/8000' },
-      { childPay: 6000, dealerPay: 12000, total: 18000, label: '三倍満 6000/12000' },
-      { childPay: 8000, dealerPay: 16000, total: 24000, label: '役満 8000/16000' }
-    ];
+      <!-- 自家 -->
+      <div class="self-row">
+        <div class="self-plate">
+          <div class="self-plate-title">自家（<span id="selfWindText">東</span>）</div>
+          <div class="self-plate-sub" id="selfScoreText">35,000点</div>
+        </div>
+      </div>
+    </div>
 
-    // 親ツモ: allPay(子1人あたりの支払), total(自分の獲得素点 = allPay * 2)
-    const TSUMO_TABLE_DEALER = [
-      { allPay: 500, total: 1000, label: '500オール' },
-      { allPay: 700, total: 1400, label: '700オール' },
-      { allPay: 1000, total: 2000, label: '1000オール' },
-      { allPay: 1300, total: 2600, label: '1300オール' },
-      { allPay: 1600, total: 3200, label: '1600オール' },
-      { allPay: 2000, total: 4000, label: '2000オール' },
-      { allPay: 2600, total: 5200, label: '2600オール' },
-      { allPay: 3200, total: 6400, label: '3200オール' },
-      { allPay: 4000, total: 8000, label: '親満 4000オール' },
-      { allPay: 6000, total: 12000, label: '親跳 6000オール' },
-      { allPay: 8000, total: 16000, label: '親倍 8000オール' },
-      { allPay: 12000, total: 24000, label: '三倍満 12000オール' },
-      { allPay: 16000, total: 32000, label: '役満 16000オール' }
-    ];
+    <!-- ツモアガリ条件 -->
+    <div class="tsumo-bar">ツモアガリ</div>
+    <div class="tsumo-body">
+      <div class="tsumo-main" id="condTsumoMain">アガれば1位</div>
+      <div class="tsumo-sub" id="condTsumoSub"></div>
+    </div>
+  </div>
+</div>
 
-    const SEAT_NAMES = ['東', '南', '西'];
-    const PLAYERS = ['self', 'kamicha', 'shimocha'];
-    const PLAYER_LABELS = { self: '自分', kamicha: '上家', shimocha: '下家' };
+<script>
+(() => {
+  // 席順定数: 0=東(起家), 1=南, 2=西(オーラス親)
+  const WINDS = ['東', '南', '西'];
 
-    // アプリ状態（オーラス南3局固定のため、親は常に西家＝seatIndex 2）
-    const state = {
-      selfSeat: 0, // 0:東(起家), 1:南, 2:西(オーラス親)
-      honba: 0,
-      kyotaku: 0,
-      scores: {
-        self: 35.0,
-        kamicha: 35.0,
-        shimocha: 35.0
-      },
-      editedOrder: [],
-      autoTarget: null
+  // 雀魂三麻 ロン打点テーブル（子 / 親）
+  const RON_TABLE_KO = [
+    { pts: 1000, label: '1000点 (1翻30符)' },
+    { pts: 1300, label: '1300点 (1翻40符)' },
+    { pts: 1600, label: '1600点 (1翻50符)' },
+    { pts: 2000, label: '2000点 (2翻30符)' },
+    { pts: 2600, label: '2600点 (2翻40符)' },
+    { pts: 3200, label: '3200点 (2翻50符)' },
+    { pts: 3900, label: '3900点 (3翻30符)' },
+    { pts: 5200, label: '5200点 (3翻40符)' },
+    { pts: 6400, label: '6400点 (3翻50符)' },
+    { pts: 8000, label: '満貫 (8000)' },
+    { pts: 12000, label: '跳満 (12000)' },
+    { pts: 16000, label: '倍満 (16000)' },
+    { pts: 24000, label: '三倍満 (24000)' },
+    { pts: 32000, label: '役満 (32000)' },
+    { pts: 64000, label: 'W役満 (64000)' }
+  ];
+
+  const RON_TABLE_OYA = [
+    { pts: 1500, label: '1500点 (1翻30符)' },
+    { pts: 2000, label: '2000点 (1翻40符)' },
+    { pts: 2400, label: '2400点 (1翻50符)' },
+    { pts: 2900, label: '2900点 (2翻30符)' },
+    { pts: 3900, label: '3900点 (2翻40符)' },
+    { pts: 4800, label: '4800点 (2翻50符)' },
+    { pts: 5800, label: '5800点 (3翻30符)' },
+    { pts: 7700, label: '7700点 (3翻40符)' },
+    { pts: 9600, label: '9600点 (3翻50符)' },
+    { pts: 12000, label: '満貫 (12000)' },
+    { pts: 18000, label: '跳満 (18000)' },
+    { pts: 24000, label: '倍満 (24000)' },
+    { pts: 36000, label: '三倍満 (36000)' },
+    { pts: 48000, label: '役満 (48000)' },
+    { pts: 96000, label: 'W役満 (96000)' }
+  ];
+
+  // 雀魂三麻 ツモテーブル（ツモ損あり：北家なし）
+  // 自分が子の場合: oyaPay(親払い), koPay(もう一人の子払い), gain = oyaPay + koPay
+  const TSUMO_TABLE_KO = [
+    { oyaPay: 500, koPay: 300, gain: 800, label: '300/500' },
+    { oyaPay: 700, koPay: 400, gain: 1100, label: '400/700' },
+    { oyaPay: 800, koPay: 400, gain: 1200, label: '400/800' },
+    { oyaPay: 1000, koPay: 500, gain: 1500, label: '500/1000' },
+    { oyaPay: 1300, koPay: 700, gain: 2000, label: '700/1300' },
+    { oyaPay: 1600, koPay: 800, gain: 2400, label: '800/1600' },
+    { oyaPay: 2000, koPay: 1000, gain: 3000, label: '1000/2000' },
+    { oyaPay: 2600, koPay: 1300, gain: 3900, label: '1300/2600' },
+    { oyaPay: 3200, koPay: 1600, gain: 4800, label: '1600/3200' },
+    { oyaPay: 4000, koPay: 2000, gain: 6000, label: '満貫 (2000/4000)' },
+    { oyaPay: 6000, koPay: 3000, gain: 9000, label: '跳満 (3000/6000)' },
+    { oyaPay: 8000, koPay: 4000, gain: 12000, label: '倍満 (4000/8000)' },
+    { oyaPay: 12000, koPay: 6000, gain: 18000, label: '三倍満 (6000/12000)' },
+    { oyaPay: 16000, koPay: 8000, gain: 24000, label: '役満 (8000/16000)' },
+    { oyaPay: 32000, koPay: 16000, gain: 48000, label: 'W役満 (16000/32000)' }
+  ];
+
+  // 自分が親の場合: 子2人が koPay ずつ支払い、gain = koPay * 2
+  const TSUMO_TABLE_OYA = [
+    { koPay: 500, gain: 1000, label: '500オール' },
+    { koPay: 700, gain: 1400, label: '700オール' },
+    { koPay: 800, gain: 1600, label: '800オール' },
+    { koPay: 1000, gain: 2000, label: '1000オール' },
+    { koPay: 1300, gain: 2600, label: '1300オール' },
+    { koPay: 1600, gain: 3200, label: '1600オール' },
+    { koPay: 2000, gain: 4000, label: '2000オール' },
+    { koPay: 2600, gain: 5200, label: '2600オール' },
+    { koPay: 3200, gain: 6400, label: '3200オール' },
+    { koPay: 4000, gain: 8000, label: '満貫 (4000オール)' },
+    { koPay: 6000, gain: 12000, label: '跳満 (6000オール)' },
+    { koPay: 8000, gain: 16000, label: '倍満 (8000オール)' },
+    { koPay: 12000, gain: 24000, label: '三倍満 (12000オール)' },
+    { koPay: 16000, gain: 32000, label: '役満 (16000オール)' },
+    { koPay: 32000, gain: 64000, label: 'W役満 (32000オール)' }
+  ];
+
+  const state = {
+    selfWind: 0, // 0:東, 1:南, 2:西(親)
+    honba: 0,
+    kyotaku: 0,
+    scores: {
+      kami: 35.0,
+      self: 35.0,
+      shimo: 35.0
+    },
+    editedOrder: [], // 直近で手入力された2人を記録し、残り1人を自動計算
+    autoKey: null
+  };
+
+  const els = {
+    seatBtns: document.querySelectorAll('#seatGroup .seg-btn'),
+    resetBtn: document.getElementById('resetBtn'),
+    cntBtns: document.querySelectorAll('.cnt-btn'),
+    honbaVal: document.getElementById('honbaVal'),
+    kyotakuVal: document.getElementById('kyotakuVal'),
+    inputs: {
+      kami: document.getElementById('inKami'),
+      self: document.getElementById('inSelf'),
+      shimo: document.getElementById('inShimo')
+    },
+    subs: {
+      kami: document.getElementById('subKami'),
+      self: document.getElementById('subSelf'),
+      shimo: document.getElementById('subShimo')
+    },
+    winds: {
+      kami: document.getElementById('windKami'),
+      self: document.getElementById('windSelf'),
+      shimo: document.getElementById('windShimo')
+    },
+    rankSummary: document.getElementById('rankSummary'),
+    sumSummary: document.getElementById('sumSummary'),
+    panelTitle: document.getElementById('panelTitle'),
+    roleBadge: document.getElementById('roleBadge'),
+    npKami: document.getElementById('npKami'),
+    npShimo: document.getElementById('npShimo'),
+    npRankKami: document.getElementById('npRankKami'),
+    npRankShimo: document.getElementById('npRankShimo'),
+    npDiffKami: document.getElementById('npDiffKami'),
+    npDiffShimo: document.getElementById('npDiffShimo'),
+    condKami: document.getElementById('condKami'),
+    condShimo: document.getElementById('condShimo'),
+    selfWindText: document.getElementById('selfWindText'),
+    selfScoreText: document.getElementById('selfScoreText'),
+    condTsumoMain: document.getElementById('condTsumoMain'),
+    condTsumoSub: document.getElementById('condTsumoSub')
+  };
+
+  function parseScore(val) {
+    const cleaned = String(val).replace(/[^\d.-]/g, '');
+    const num = parseFloat(cleaned);
+    return Number.isFinite(num) ? Math.round(num * 10) / 10 : 0;
+  }
+
+  function formatDiff(diffPts) {
+    if (diffPts === 0) return '点差 ±0';
+    const sign = diffPts > 0 ? '+' : '';
+    return `点差 ${sign}${diffPts.toLocaleString()}`;
+  }
+
+  function isHigherRank(ptsA, windA, ptsB, windB) {
+    if (ptsA !== ptsB) return ptsA > ptsB;
+    return windA < windB; // 東(0) > 南(1) > 西(2)
+  }
+
+  // ロンで1位になるための条件計算
+  function calcRonCondition(targetKey, allPlayers, isSelfOya, honba, kyotaku) {
+    const selfP = allPlayers.self;
+    const shooterP = allPlayers[targetKey];
+    const otherKey = targetKey === 'kami' ? 'shimo' : 'kami';
+    const otherP = allPlayers[otherKey];
+
+    const table = isSelfOya ? RON_TABLE_OYA : RON_TABLE_KO;
+    const honbaBonus = honba * 200;
+    const kyotakuBonus = kyotaku * 1000;
+
+    for (const row of table) {
+      const myNewPts = selfP.pts + row.pts + honbaBonus + kyotakuBonus;
+      const shooterNewPts = shooterP.pts - row.pts - honbaBonus;
+      const otherNewPts = otherP.pts;
+
+      const beatShooter = isHigherRank(myNewPts, selfP.wind, shooterNewPts, shooterP.wind);
+      const beatOther = isHigherRank(myNewPts, selfP.wind, otherNewPts, otherP.wind);
+
+      if (beatShooter && beatOther) {
+        if (row.pts === table[0].pts) {
+          return { ok: true, anyHand: true, label: 'アガれば1位', sub: '' };
+        }
+        return {
+          ok: true,
+          anyHand: false,
+          label: `${row.label}`,
+          sub: `直撃で1位`
+        };
+      }
+    }
+    return { ok: false, anyHand: false, label: '逆転不可', sub: 'W役満超え必要' };
+  }
+
+  // ツモで1位になるための条件計算（三麻ツモ損反映）
+  function calcTsumoCondition(allPlayers, isSelfOya, honba, kyotaku) {
+    const selfP = allPlayers.self;
+    const kamiP = allPlayers.kami;
+    const shimoP = allPlayers.shimo;
+    const kyotakuBonus = kyotaku * 1000;
+    const honbaPerPlayer = honba * 100;
+
+    if (isSelfOya) {
+      for (const row of TSUMO_TABLE_OYA) {
+        const myNewPts = selfP.pts + row.gain + honbaPerPlayer * 2 + kyotakuBonus;
+        const kamiNewPts = kamiP.pts - row.koPay - honbaPerPlayer;
+        const shimoNewPts = shimoP.pts - row.koPay - honbaPerPlayer;
+
+        if (
+          isHigherRank(myNewPts, selfP.wind, kamiNewPts, kamiP.wind) &&
+          isHigherRank(myNewPts, selfP.wind, shimoNewPts, shimoP.wind)
+        ) {
+          if (row.gain === TSUMO_TABLE_OYA[0].gain) {
+            return { ok: true, anyHand: true, main: 'アガれば1位', sub: '' };
+          }
+          return {
+            ok: true,
+            anyHand: false,
+            main: `${row.label} ツモで1位`,
+            sub: `実収支 +${(row.gain + honbaPerPlayer * 2 + kyotakuBonus).toLocaleString()}点`
+          };
+        }
+      }
+    } else {
+      for (const row of TSUMO_TABLE_KO) {
+        const myNewPts = selfP.pts + row.gain + honbaPerPlayer * 2 + kyotakuBonus;
+        const kamiPay = kamiP.wind === 2 ? row.oyaPay : row.koPay;
+        const shimoPay = shimoP.wind === 2 ? row.oyaPay : row.koPay;
+        const kamiNewPts = kamiP.pts - kamiPay - honbaPerPlayer;
+        const shimoNewPts = shimoP.pts - shimoPay - honbaPerPlayer;
+
+        if (
+          isHigherRank(myNewPts, selfP.wind, kamiNewPts, kamiP.wind) &&
+          isHigherRank(myNewPts, selfP.wind, shimoNewPts, shimoP.wind)
+        ) {
+          if (row.gain === TSUMO_TABLE_KO[0].gain) {
+            return { ok: true, anyHand: true, main: 'アガれば1位', sub: '' };
+          }
+          return {
+            ok: true,
+            anyHand: false,
+            main: `${row.label} ツモで1位`,
+            sub: `実収支 +${(row.gain + honbaPerPlayer * 2 + kyotakuBonus).toLocaleString()}点`
+          };
+        }
+      }
+    }
+    return { ok: false, anyHand: false, main: 'ツモ逆転不可', sub: 'W役満超え必要' };
+  }
+
+  function updateUI() {
+    // 席順計算: 自分=selfWind, 下家=(selfWind+1)%3, 上家=(selfWind+2)%3
+    const windSelf = state.selfWind;
+    const windShimo = (state.selfWind + 1) % 3;
+    const windKami = (state.selfWind + 2) % 3;
+    const isSelfOya = windSelf === 2;
+
+    // 席バッジ更新
+    const windMap = { kami: windKami, self: windSelf, shimo: windShimo };
+    (['kami', 'self', 'shimo']).forEach(k => {
+      const w = windMap[k];
+      const badge = els.winds[k];
+      badge.textContent = w === 2 ? '西・親' : WINDS[w];
+      badge.classList.toggle('oya', w === 2);
+    });
+
+    els.selfWindText.textContent = isSelfOya ? '西・親' : WINDS[windSelf];
+    els.roleBadge.textContent = isSelfOya ? '自分: 親 (西家)' : '自分: 子';
+
+    // 持ち点取得（実点数）
+    const players = {
+      kami: { key: 'kami', wind: windKami, pts: Math.round(state.scores.kami * 1000) },
+      self: { key: 'self', wind: windSelf, pts: Math.round(state.scores.self * 1000) },
+      shimo: { key: 'shimo', wind: windShimo, pts: Math.round(state.scores.shimo * 1000) }
     };
 
-    // DOM参照
-    const inputs = {
-      self: document.getElementById('score-self'),
-      kamicha: document.getElementById('score-kamicha'),
-      shimocha: document.getElementById('score-shimocha')
-    };
-    const boxes = {
-      self: document.getElementById('box-self'),
-      kamicha: document.getElementById('box-kamicha'),
-      shimocha: document.getElementById('box-shimocha')
-    };
-    const autoBadges = {
-      self: document.getElementById('auto-badge-self'),
-    // 起家基準の席インデックスを取得 (0:東, 1:南, 2:西)
-    function getSeatIndex(playerKey) {
-      if (playerKey === 'self') return state.selfSeat;
-      if (playerKey === 'shimocha') return (state.selfSeat + 1) % 3;
-      return (state.selfSeat + 2) % 3;
+    // 入力欄の自動計算スタイル・サブ表示
+    (['kami', 'self', 'shimo']).forEach(k => {
+      const isAuto = state.autoKey === k;
+      els.inputs[k].classList.toggle('auto-calc', isAuto);
+      els.subs[k].innerHTML = isAuto
+        ? `<span class="auto-tag">自動</span>${players[k].pts.toLocaleString()}`
+        : `${players[k].pts.toLocaleString()}点`;
+    });
+    els.selfScoreText.textContent = `${players.self.pts.toLocaleString()}点`;
+
+    // 合計チェック（供託も加味した105.0との比較）
+    const rawSum = Math.round((state.scores.kami + state.scores.self + state.scores.shimo) * 10) / 10;
+    const expectedSum = Math.round((105.0 - state.kyotaku) * 10) / 10;
+    const diffFrom105 = Math.round((105.0 - rawSum) * 10) / 10;
+
+    if (rawSum === expectedSum) {
+      els.sumSummary.textContent = state.kyotaku > 0
+        ? `合計: ${rawSum.toFixed(1)} (供託${state.kyotaku}本と一致)`
+        : `合計: ${rawSum.toFixed(1)} (基準通り)`;
+      els.sumSummary.classList.remove('warn');
+    } else if (diffFrom105 > 0 && Number.isInteger(diffFrom105)) {
+      els.sumSummary.textContent = `合計: ${rawSum.toFixed(1)} (供託${diffFrom105}本相当)`;
+      els.sumSummary.classList.add('warn');
+    } else {
+      els.sumSummary.textContent = `合計: ${rawSum.toFixed(1)} (基準105.0とズレ)`;
+      els.sumSummary.classList.add('warn');
     }
 
-    // オーラス（南3局）の親プレイヤーキーを取得（常に西家＝seatIndex 2）
-    function getDealerKey() {
-      return PLAYERS.find(k => getSeatIndex(k) === 2);
-    }
+    // 現在の順位算出
+    const sorted = [players.kami, players.self, players.shimo].sort((a, b) =>
+      isHigherRank(a.pts, a.wind, b.pts, b.wind) ? -1 : 1
+    );
+    const rankMap = {};
+    sorted.forEach((p, idx) => { rankMap[p.key] = idx + 1; });
 
-    // 数値パース (全角数字や余計な文字の簡易サニタイズ対応)
-    function parseScoreInput(raw) {
-      const normalized = raw.replace(/[０-９．－]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
-      const val = parseFloat(normalized);
-      if (isNaN(val)) return 0;
-      return Math.round(val * 10) / 10;
-    }
+    els.rankSummary.textContent = `現在: ${rankMap.self}位 (${WINDS[windSelf]}家)`;
+    els.panelTitle.textContent = rankMap.self === 1 ? '1位キープ・条件確認' : '1位獲得条件';
 
-    // 2人入力時の残り1人自動計算
-    function handleScoreEdit(playerKey, rawValue) {
-      const numVal = parseScoreInput(rawValue);
-      state.scores[playerKey] = numVal;
+    // 上家・下家の順位・点差表示
+    (['kami', 'shimo']).forEach(k => {
+      const isKami = k === 'kami';
+      const npEl = isKami ? els.npKami : els.npShimo;
+      const rankEl = isKami ? els.npRankKami : els.npRankShimo;
+      const diffEl = isKami ? els.npDiffKami : els.npDiffShimo;
 
-      // 編集順リストを更新
-      state.editedOrder = state.editedOrder.filter(k => k !== playerKey);
-      state.editedOrder.push(playerKey);
+      const r = rankMap[k];
+      rankEl.textContent = `${r}位`;
+      rankEl.classList.toggle('r1', r === 1);
+      npEl.classList.toggle('target1', r === 1);
 
-      if (state.editedOrder.length === 2) {
-        const remaining = PLAYERS.find(k => !state.editedOrder.includes(k));
+      const diff = players.self.pts - players[k].pts;
+      diffEl.textContent = formatDiff(diff);
+      diffEl.className = 'np-diff ' + (diff > 0 ? 'diff-plus' : diff < 0 ? 'diff-minus' : 'diff-even');
+    });
+
+    // ロン条件計算（上家・下家それぞれ）
+    const ronKami = calcRonCondition('kami', players, isSelfOya, state.honba, state.kyotaku);
+    const ronShimo = calcRonCondition('shimo', players, isSelfOya, state.honba, state.kyotaku);
+
+    els.condKami.innerHTML = ronKami.anyHand
+      ? `<span class="cond-ok">${ronKami.label}</span>`
+      : `${ronKami.label}<span class="cond-sub">${ronKami.sub}</span>`;
+
+    els.condShimo.innerHTML = ronShimo.anyHand
+      ? `<span class="cond-ok">${ronShimo.label}</span>`
+      : `${ronShimo.label}<span class="cond-sub">${ronShimo.sub}</span>`;
+
+    // ツモ条件計算
+    const tsumo = calcTsumoCondition(players, isSelfOya, state.honba, state.kyotaku);
+    els.condTsumoMain.textContent = tsumo.main;
+    els.condTsumoMain.classList.toggle('cond-ok', tsumo.anyHand);
+    els.condTsumoSub.textContent = tsumo.sub;
+  }
+
+  // イベント設定: 自席切替
+  els.seatBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      els.seatBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.selfWind = Number(btn.dataset.seat);
+      updateUI();
+    });
+  });
+
+  // イベント設定: 本場・供託カウンター
+  els.cntBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.target;
+      const delta = Number(btn.dataset.delta);
+      state[target] = Math.max(0, state[target] + delta);
+      els.honbaVal.textContent = state.honba;
+      els.kyotakuVal.textContent = state.kyotaku;
+      updateUI();
+    });
+  });
+
+  // イベント設定: 素点入力（2人入力で残り1人自動補完）
+  (['kami', 'self', 'shimo']).forEach(key => {
+    const input = els.inputs[key];
+
+    input.addEventListener('focus', () => {
+      setTimeout(() => input.select(), 0);
+    });
+
+    input.addEventListener('input', () => {
+      state.scores[key] = parseScore(input.value);
+
+      // 直近で手入力した順を更新
+      state.editedOrder = state.editedOrder.filter(k => k !== key);
+      state.editedOrder.push(key);
+
+      // 2人分が手入力されたら、残り1人を 105.0 - 供託 - 2人合計 で自動補完
+      if (state.editedOrder.length >= 2) {
+        const lastTwo = state.editedOrder.slice(-2);
+        const remaining = ['kami', 'self', 'shimo'].find(k => !lastTwo.includes(k));
         if (remaining) {
-          const sumTwo = state.scores[state.editedOrder[0]] + state.scores[state.editedOrder[1]];
-          const autoVal = Math.round((105.0 - sumTwo) * 10) / 10;
+          const sumTwo = state.scores[lastTwo[0]] + state.scores[lastTwo[1]];
+          const targetTotal = 105.0 - state.kyotaku;
+          const autoVal = Math.round((targetTotal - sumTwo) * 10) / 10;
           state.scores[remaining] = autoVal;
-          state.autoTarget = remaining;
-          inputs[remaining].value = autoVal.toFixed(1);
+          state.autoKey = remaining;
+          els.inputs[remaining].value = autoVal.toFixed(1);
         }
-      } else if (state.editedOrder.length >= 3) {
-        // 3人とも手動で編集された場合は自動補完解除
-        state.autoTarget = null;
-      }
-
-      updateAutoVisuals();
-      render();
-    }
-
-    function updateAutoVisuals() {
-      PLAYERS.forEach(k => {
-        const isAuto = state.autoTarget === k;
-        if (isAuto) {
-          autoBadges[k].classList.remove('hidden');
-          boxes[k].classList.add('border-dashed', 'border-cyan-500/50', 'bg-slate-900/60');
-          inputs[k].classList.add('text-cyan-200');
-        } else {
-          autoBadges[k].classList.add('hidden');
-          boxes[k].classList.remove('border-dashed', 'border-cyan-500/50', 'bg-slate-900/60');
-          inputs[k].classList.remove('text-cyan-200');
-        }
-      });
-    }
-
-    // 順位判定: playerA が playerB より上位なら true
-    function isHigherRank(ptsA, seatA, ptsB, seatB) {
-      if (ptsA !== ptsB) return ptsA > ptsB;
-      return seatA < seatB; // 東(0) < 南(1) < 西(2) の方が上位
-    }
-
-    // ターゲットを上回るために必要な条件計算
-    function calcConditions(targetKey) {
-      const myPts = Math.round(state.scores.self * 1000);
-      const targetPts = Math.round(state.scores[targetKey] * 1000);
-      const mySeat = getSeatIndex('self');
-      const targetSeat = getSeatIndex(targetKey);
-      const dealerKey = getDealerKey();
-
-      const honbaTotal = state.honba * 200;
-      const honbaEach = state.honba * 100;
-      const kyotakuPts = state.kyotaku * 1000;
-
-      const amIDealer = dealerKey === 'self';
-      const isTargetDealer = dealerKey === targetKey;
-
-      const ronTable = amIDealer ? RON_TABLE_DEALER : RON_TABLE_CHILD;
-      const tsumoTable = amIDealer ? TSUMO_TABLE_DEALER : TSUMO_TABLE_CHILD;
-
-      // 1. 直撃（ターゲットからロン）
-      // アガリ後: 自分 = myPts + X + honbaTotal + kyotakuPts
-      //          相手 = targetPts - X - honbaTotal
-      let directHand = null;
-      for (const item of ronTable) {
-        const afterMe = myPts + item.pts + honbaTotal + kyotakuPts;
-        const afterTarget = targetPts - item.pts - honbaTotal;
-        if (isHigherRank(afterMe, mySeat, afterTarget, targetSeat)) {
-          directHand = item;
-          break;
-        }
-      }
-      // 理論上の最小必要素点（100点刻み）
-      let minDirectRaw = 0;
-      for (let x = 0; x <= 64000; x += 100) {
-        const afterMe = myPts + x + honbaTotal + kyotakuPts;
-        const afterTarget = targetPts - x - honbaTotal;
-        if (isHigherRank(afterMe, mySeat, afterTarget, targetSeat)) {
-          minDirectRaw = x;
-          break;
-        }
-      }
-
-      // 2. 脇からロン（ターゲット以外からロン）
-      // アガリ後: 自分 = myPts + Y + honbaTotal + kyotakuPts
-      //          相手 = targetPts (変動なし)
-      let sideRonHand = null;
-      for (const item of ronTable) {
-        const afterMe = myPts + item.pts + honbaTotal + kyotakuPts;
-        if (isHigherRank(afterMe, mySeat, targetPts, targetSeat)) {
-          sideRonHand = item;
-          break;
-        }
-      }
-      let minSideRonRaw = 0;
-      for (let y = 0; y <= 64000; y += 100) {
-        const afterMe = myPts + y + honbaTotal + kyotakuPts;
-        if (isHigherRank(afterMe, mySeat, targetPts, targetSeat)) {
-          minSideRonRaw = y;
-          break;
-        }
-      }
-
-      // 3. ツモ（三麻ツモ損実収支）
-      // アガリ後: 自分 = myPts + item.total + honbaTotal + kyotakuPts
-      //          相手 = targetPts - targetPay - honbaEach
-      let tsumoHand = null;
-      for (const item of tsumoTable) {
-        const afterMe = myPts + item.total + honbaTotal + kyotakuPts;
-        const targetPay = amIDealer
-          ? item.allPay
-          : (isTargetDealer ? item.dealerPay : item.childPay);
-        const afterTarget = targetPts - targetPay - honbaEach;
-        if (isHigherRank(afterMe, mySeat, afterTarget, targetSeat)) {
-          tsumoHand = item;
-          break;
-        }
-      }
-
-      return {
-        diff: targetPts - myPts,
-        mySeat,
-        targetSeat,
-        directHand,
-        minDirectRaw,
-        sideRonHand,
-        minSideRonRaw,
-        tsumoHand
-      };
-    }
-
-    // 1着時の「捲られ条件（相手に逆転されるライン）」目安
-    function calcDefendCondition(rivalKey) {
-      const myPts = Math.round(state.scores.self * 1000);
-      const rivalPts = Math.round(state.scores[rivalKey] * 1000);
-      const mySeat = getSeatIndex('self');
-      const rivalSeat = getSeatIndex(rivalKey);
-      const dealerKey = getDealerKey();
-
-      const honbaTotal = state.honba * 200;
-      const honbaEach = state.honba * 100;
-      const kyotakuPts = state.kyotaku * 1000;
-
-      const isRivalDealer = dealerKey === rivalKey;
-      const amIDealer = dealerKey === 'self';
-
-      const ronTable = isRivalDealer ? RON_TABLE_DEALER : RON_TABLE_CHILD;
-      const tsumoTable = isRivalDealer ? TSUMO_TABLE_DEALER : TSUMO_TABLE_CHILD;
-
-      // 自分が放銃して捲られる最小打点
-      let dealInDanger = null;
-      for (const item of ronTable) {
-        const afterRival = rivalPts + item.pts + honbaTotal + kyotakuPts;
-        const afterMe = myPts - item.pts - honbaTotal;
-        if (isHigherRank(afterRival, rivalSeat, afterMe, mySeat)) {
-          dealInDanger = item;
-          break;
-        }
-      }
-
-      // 相手がツモって捲られる最小打点
-      let tsumoDanger = null;
-      for (const item of tsumoTable) {
-        const afterRival = rivalPts + item.total + honbaTotal + kyotakuPts;
-        const myPay = isRivalDealer
-          ? item.allPay
-          : (amIDealer ? item.dealerPay : item.childPay);
-        const afterMe = myPts - myPay - honbaEach;
-        if (isHigherRank(afterRival, rivalSeat, afterMe, mySeat)) {
-          tsumoDanger = item;
-          break;
-        }
-      }
-
-      return {
-        diff: myPts - rivalPts,
-        dealInDanger,
-        tsumoDanger
-      };
-    }
-
-    function formatPts(pts) {
-      return pts.toLocaleString('ja-JP');
-    }
-
-    // 横移動（上家・下家間のロン、または上家・下家のツモ）による自分の着落ち限界計算
-    function calcSidewaysDropSummary(myRank) {
-      if (myRank === 3) {
-        return {
-          status: 'safe',
-          badge: '着落ちなし',
-          badgeClass: 'bg-slate-800 text-slate-300',
-          text: '現在3着のため、他家同士の横移動による着順ダウンはありません'
-        };
-      }
-
-      const dealerKey = getDealerKey();
-      const honbaTotal = state.honba * 200;
-      const honbaEach = state.honba * 100;
-      const kyotakuPts = state.kyotaku * 1000;
-
-      const baseScores = {
-        self: Math.round(state.scores.self * 1000),
-        kamicha: Math.round(state.scores.kamicha * 1000),
-        shimocha: Math.round(state.scores.shimocha * 1000)
-      };
-
-      // アガリ後の自分の順位を返す helper
-      function getRankAfter(afterPts) {
-        const list = PLAYERS.map(k => ({
-          key: k,
-          pts: afterPts[k],
-          seat: getSeatIndex(k)
-        })).sort((a, b) => (b.pts !== a.pts ? b.pts - a.pts : a.seat - b.seat));
-        return list.findIndex(x => x.key === 'self') + 1;
-      }
-
-      const scenarios = [];
-
-      // 1) 上家 -> 下家 ロン / 2) 下家 -> 上家 ロン
-      const ronPairs = [
-        { winner: 'kamicha', loser: 'shimocha', title: '上家→下家ロン' },
-        { winner: 'shimocha', loser: 'kamicha', title: '下家→上家ロン' }
-      ];
-
-      ronPairs.forEach(pair => {
-        const isWinDealer = dealerKey === pair.winner;
-        const table = isWinDealer ? RON_TABLE_DEALER : RON_TABLE_CHILD;
-        let maxSafe = null;
-        let firstDrop = null;
-
-        for (const hand of table) {
-          const after = { ...baseScores };
-          after[pair.winner] += hand.pts + honbaTotal + kyotakuPts;
-          after[pair.loser] -= hand.pts + honbaTotal;
-          const newRank = getRankAfter(after);
-          if (newRank > myRank) {
-            firstDrop = hand;
-            break;
-          }
-          maxSafe = hand;
-        }
-
-        if (firstDrop) {
-          scenarios.push({
-            title: pair.title,
-            maxSafe,
-            firstDrop
-          });
-        }
-      });
-
-      // 3) 上家ツモ / 4) 下家ツモ（自分もツモられ支払いで減少する点に注意）
-      ['kamicha', 'shimocha'].forEach(winner => {
-        const isWinDealer = dealerKey === winner;
-        const table = isWinDealer ? TSUMO_TABLE_DEALER : TSUMO_TABLE_CHILD;
-        const amIDealer = dealerKey === 'self';
-        let maxSafe = null;
-        let firstDrop = null;
-
-        for (const hand of table) {
-          const after = { ...baseScores };
-          after[winner] += hand.total + honbaTotal + kyotakuPts;
-
-          PLAYERS.forEach(p => {
-            if (p === winner) return;
-            const pay = isWinDealer
-              ? hand.allPay
-              : (dealerKey === p ? hand.dealerPay : hand.childPay);
-            after[p] -= pay + honbaEach;
-          });
-
-          const newRank = getRankAfter(after);
-          if (newRank > myRank) {
-            firstDrop = hand;
-            break;
-          }
-          maxSafe = hand;
-        }
-
-        if (firstDrop) {
-          scenarios.push({
-            title: `${PLAYER_LABELS[winner]}ツモ`,
-            maxSafe,
-            firstDrop
-          });
-        }
-      });
-
-      if (scenarios.length === 0) {
-        return {
-          status: 'safe',
-          badge: '横移動セーフ',
-          badgeClass: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40',
-          text: `役満級の横移動が起きても現在の${myRank}着をキープできます`
-        };
-      }
-
-      // 最も着落ちしやすい（危険度が最も低い打点＝最小許容上限の）ケースを最大2件まで簡潔表示
-      const itemsHtml = scenarios.slice(0, 2).map(s => {
-        const limitText = s.maxSafe
-          ? `<span class="text-cyan-300 font-black">${s.maxSafe.label}</span>まで耐え`
-          : `<span class="text-rose-400 font-black">${s.firstDrop.label}</span>で即着落ち`;
-        return `<span class="inline-flex items-center gap-1 bg-slate-950 border border-slate-800 rounded px-1.5 py-0.5 text-[11px] text-slate-200"><span class="text-slate-400 font-bold">${s.title}:</span>${limitText}</span>`;
-      }).join(' ');
-
-      const moreCount = scenarios.length > 2 ? `<span class="text-[10px] text-slate-400 font-bold">他${scenarios.length - 2}件</span>` : '';
-
-      return {
-        status: 'warn',
-        badge: `${myRank}着維持ライン`,
-        badgeClass: 'bg-amber-500/20 text-amber-300 border border-amber-500/40',
-        html: `${itemsHtml} ${moreCount}`
-      };
-    }
-
-    // 条件行のHTML生成
-    function renderConditionRow(typeLabel, badgeColor, rawMin, handItem, isTsumo = false) {
-      const dealerKey = getDealerKey();
-      const amIDealer = dealerKey === 'self';
-      const isOkAny = !isTsumo ? rawMin === 0 : (handItem && handItem.total === (amIDealer ? 1000 : 800));
-
-      if (isOkAny && handItem) {
-        return `
-          <div class="flex items-center justify-between bg-emerald-950/50 border border-emerald-500/40 rounded-lg px-2.5 py-1.5">
-            <div class="flex items-center gap-1.5">
-              <span class="text-[11px] font-black px-1.5 py-0.5 rounded ${badgeColor}">${typeLabel}</span>
-              <span class="text-sm sm:text-base font-black text-emerald-400">アガリのみOK</span>
-            </div>
-            <span class="text-xs font-extrabold text-emerald-300 tabular-nums">${handItem.label}〜</span>
-          </div>
-        `;
-      }
-
-      if (!handItem) {
-        return `
-          <div class="flex items-center justify-between bg-slate-950/80 border border-slate-800 rounded-lg px-2.5 py-1.5">
-            <div class="flex items-center gap-1.5">
-              <span class="text-[11px] font-black px-1.5 py-0.5 rounded ${badgeColor}">${typeLabel}</span>
-              <span class="text-xs font-bold text-slate-400">役満圏外 (${formatPts(rawMin)}点差)</span>
-            </div>
-            <span class="text-xs font-black text-rose-400">条件厳</span>
-          </div>
-        `;
-      }
-
-      const mainNum = isTsumo ? `${formatPts(handItem.total)}点` : `${formatPts(rawMin)}点`;
-      return `
-        <div class="flex items-center justify-between bg-slate-950/90 border border-slate-800/90 rounded-lg px-2.5 py-1.5">
-          <div class="flex items-center gap-1.5">
-            <span class="text-[11px] font-black px-1.5 py-0.5 rounded ${badgeColor}">${typeLabel}</span>
-            <span class="text-[11px] text-slate-400 font-bold">あと</span>
-            <span class="text-base sm:text-lg font-black text-white tabular-nums tracking-tight">${mainNum}</span>
-          </div>
-          <div class="text-right">
-            <span class="text-xs sm:text-sm font-black text-amber-300 tabular-nums">${handItem.label}</span>
-          </div>
-        </div>
-      `;
-    }
-
-    function render() {
-      const dealerKey = getDealerKey();
-
-      // 席バッジ・親バッジ更新
-      PLAYERS.forEach(p => {
-        const sIdx = getSeatIndex(p);
-        document.getElementById(`seat-badge-${p}`).textContent = SEAT_NAMES[sIdx];
-        const dBadge = document.getElementById(`dealer-badge-${p}`);
-        if (p === dealerKey) {
-          dBadge.classList.remove('hidden');
-        } else {
-          dBadge.classList.add('hidden');
-        }
-      });
-
-      // 合計点チェック
-      const total = Math.round((state.scores.self + state.scores.kamicha + state.scores.shimocha) * 10) / 10;
-      const diffFromBase = Math.round((105.0 - total) * 10) / 10;
-      const totalEl = document.getElementById('total-check');
-      if (Math.abs(diffFromBase) < 0.05) {
-        totalEl.textContent = `合計: ${total.toFixed(1)} (基準通り)`;
-        totalEl.className = 'tabular-nums text-slate-400';
-      } else if (diffFromBase > 0 && Number.isInteger(diffFromBase)) {
-        totalEl.textContent = `合計: ${total.toFixed(1)} (供託${diffFromBase}本相当)`;
-        totalEl.className = 'tabular-nums text-amber-400';
       } else {
-        const sign = diffFromBase > 0 ? '-' : '+';
-        totalEl.textContent = `合計: ${total.toFixed(1)} (誤差 ${sign}${Math.abs(diffFromBase).toFixed(1)})`;
-        totalEl.className = 'tabular-nums text-rose-400 font-extrabold';
+        if (state.autoKey === key) state.autoKey = null;
       }
 
-      // 順位ソート
-      const ranking = PLAYERS.map(k => ({
-        key: k,
-        label: PLAYER_LABELS[k],
-        pts: Math.round(state.scores[k] * 1000),
-        seat: getSeatIndex(k)
-      })).sort((a, b) => {
-        if (b.pts !== a.pts) return b.pts - a.pts;
-        return a.seat - b.seat; // 東(0) > 南(1) > 西(2)
-      });
-
-      const myRankIdx = ranking.findIndex(r => r.key === 'self');
-      const myRank = myRankIdx + 1;
-
-      const roleText = dealerKey === 'self' ? '親番' : '子番';
-      const rankColors = ['text-amber-400', 'text-cyan-400', 'text-rose-400'];
-      const rankSummaryEl = document.getElementById('rank-summary');
-      rankSummaryEl.innerHTML = `現在: <span class="${rankColors[myRankIdx]} font-black text-xs">${myRank}着</span> (${roleText} / ${ranking.map((r, i) => `${i + 1}:${r.label}`).join('・')})`;
-
-      // 下部：横移動による着順変動（結論のみ）を描画
-      const sidewaysEl = document.getElementById('sideways-container');
-      const sw = calcSidewaysDropSummary(myRank);
-      sidewaysEl.innerHTML = `
-        <div class="flex items-center justify-between gap-1.5 flex-wrap">
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="text-[10px] font-black text-slate-400">横移動</span>
-            <span class="text-[10px] font-black px-1.5 py-0.5 rounded ${sw.badgeClass}">${sw.badge}</span>
-          </div>
-          <div class="flex-1 text-right truncate">
-            ${sw.html ? sw.html : `<span class="text-[11px] font-bold text-slate-300">${sw.text}</span>`}
-          </div>
-        </div>
-      `;
-
-      const container = document.getElementById('results-container');
-      container.innerHTML = '';
-
-      if (myRank === 1) {
-        // 1着の場合：2着・3着からの捲られ条件（防衛ライン）を表示
-        const second = ranking[1];
-        const third = ranking[2];
-        const def2 = calcDefendCondition(second.key);
-        const def3 = calcDefendCondition(third.key);
-
-        container.innerHTML = `
-          <div class="flex-1 flex flex-col justify-between bg-gradient-to-b from-slate-900 to-slate-950 border border-amber-500/40 rounded-xl p-2.5 shadow-lg">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-xs font-black">現在 1着キープ中</span>
-                <span class="text-xs font-bold text-slate-300">アガリ・流局ノーテン注意</span>
-              </div>
-            </div>
-
-            <div class="flex-1 flex flex-col justify-around gap-2 py-1">
-              <!-- 対2着 防衛ライン -->
-              <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2">
-                <div class="flex items-center justify-between mb-1.5">
-                  <span class="text-xs font-black text-cyan-300">対 2着（${second.label}・${SEAT_NAMES[second.seat]}家）</span>
-                  <span class="text-sm font-black text-white tabular-nums">+${formatPts(def2.diff)}点 リード</span>
-                </div>
-                <div class="grid grid-cols-2 gap-1.5 text-xs">
-                  <div class="bg-slate-950 border border-slate-800 rounded px-2 py-1.5">
-                    <div class="text-[10px] text-slate-400 font-bold">直撃放銃で捲られ</div>
-                    <div class="font-black text-rose-400 mt-0.5 tabular-nums">${def2.dealInDanger ? def2.dealInDanger.label + '〜' : '役満でも耐え'}</div>
-                  </div>
-                  <div class="bg-slate-950 border border-slate-800 rounded px-2 py-1.5">
-                    <div class="text-[10px] text-slate-400 font-bold">相手ツモで捲られ</div>
-                    <div class="font-black text-amber-300 mt-0.5 tabular-nums">${def2.tsumoDanger ? def2.tsumoDanger.label + '〜' : '役満でも耐え'}</div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- 対3着 防衛ライン -->
-              <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2">
-                <div class="flex items-center justify-between mb-1.5">
-                  <span class="text-xs font-black text-slate-300">対 3着（${third.label}・${SEAT_NAMES[third.seat]}家）</span>
-                  <span class="text-sm font-black text-white tabular-nums">+${formatPts(def3.diff)}点 リード</span>
-                </div>
-                <div class="grid grid-cols-2 gap-1.5 text-xs">
-                  <div class="bg-slate-950 border border-slate-800 rounded px-2 py-1.5">
-                    <div class="text-[10px] text-slate-400 font-bold">直撃放銃で捲られ</div>
-                    <div class="font-black text-rose-400 mt-0.5 tabular-nums">${def3.dealInDanger ? def3.dealInDanger.label + '〜' : '役満でも耐え'}</div>
-                  </div>
-                  <div class="bg-slate-950 border border-slate-800 rounded px-2 py-1.5">
-                    <div class="text-[10px] text-slate-400 font-bold">相手ツモで捲られ</div>
-                    <div class="font-black text-amber-300 mt-0.5 tabular-nums">${def3.tsumoDanger ? def3.tsumoDanger.label + '〜' : '役満でも耐え'}</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-        return;
-      }
-
-      // 2着 または 3着の場合：逆転ターゲットカードを生成
-      const targets = myRank === 2
-        ? [{ rankLabel: '1着逆転', player: ranking[0], accent: 'border-amber-500/60', badge: 'bg-amber-500 text-slate-950' }]
-        : [
-            { rankLabel: '1着逆転', player: ranking[0], accent: 'border-amber-500/60', badge: 'bg-amber-500 text-slate-950' },
-            { rankLabel: '2着浮上', player: ranking[1], accent: 'border-cyan-500/60', badge: 'bg-cyan-500 text-slate-950' }
-          ];
-
-      targets.forEach(t => {
-        const cond = calcConditions(t.player.key);
-        const tieNote = cond.mySeat < cond.targetSeat ? '同点OK' : '同点NG(+100)';
-        const card = document.createElement('section');
-        card.className = `flex-1 flex flex-col justify-between bg-slate-900/95 border ${t.accent} rounded-xl p-2 sm:p-2.5 min-h-0`;
-
-        card.innerHTML = `
-          <div class="flex items-center justify-between border-b border-slate-800 pb-1 shrink-0">
-            <div class="flex items-center gap-1.5">
-              <span class="px-1.5 py-0.5 rounded text-[11px] font-black ${t.badge}">${t.rankLabel}</span>
-              <span class="text-xs sm:text-sm font-black text-white">${t.player.label} <span class="text-[11px] text-slate-400">(${SEAT_NAMES[t.player.seat]}家)</span></span>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${tieNote}</span>
-              <span class="text-sm sm:text-base font-black text-rose-400 tabular-nums">-${formatPts(cond.diff)}</span>
-            </div>
-          </div>
-
-          <div class="flex-1 flex flex-col justify-around gap-1 pt-1 min-h-0">
-            ${renderConditionRow('直撃', 'bg-rose-500/20 text-rose-300 border border-rose-500/40', cond.minDirectRaw, cond.directHand, false)}
-            ${renderConditionRow('脇ロン', 'bg-sky-500/20 text-sky-300 border border-sky-500/40', cond.minSideRonRaw, cond.sideRonHand, false)}
-            ${renderConditionRow('ツモ', 'bg-amber-500/20 text-amber-300 border border-amber-500/40', 0, cond.tsumoHand, true)}
-          </div>
-        `;
-        container.appendChild(card);
-      });
-    }
-
-    // イベントリスナー設定
-    // 1. 自席選択
-    document.querySelectorAll('.seat-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.selfSeat = parseInt(btn.dataset.seat, 10);
-        document.querySelectorAll('.seat-btn').forEach(b => {
-          const active = parseInt(b.dataset.seat, 10) === state.selfSeat;
-          b.className = active
-            ? 'seat-btn py-1 text-xs font-extrabold rounded-md transition-colors bg-cyan-500 text-slate-950'
-            : 'seat-btn py-1 text-xs font-extrabold rounded-md transition-colors text-slate-400 hover:text-white';
-        });
-        render();
-      });
+      updateUI();
     });
 
-    // 1. 自席選択（選んだ席に応じて上家・下家とオーラス親＝西家が自動確定）
-    document.querySelectorAll('.seat-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.selfSeat = parseInt(btn.dataset.seat, 10);
-        document.querySelectorAll('.seat-btn').forEach(b => {
-          const active = parseInt(b.dataset.seat, 10) === state.selfSeat;
-          b.className = active
-            ? 'seat-btn py-1 text-xs font-extrabold rounded-md transition-colors bg-cyan-500 text-slate-950'
-            : 'seat-btn py-1 text-xs font-extrabold rounded-md transition-colors text-slate-400 hover:text-white';
-        });
-        render();
-      });
+    input.addEventListener('blur', () => {
+      input.value = state.scores[key].toFixed(1);
     });
+  });
 
-    // 2. 本場・供託ステップボタン
-    document.querySelectorAll('.step-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.target;
-        const delta = parseInt(btn.dataset.delta, 10);
-        state[target] = Math.max(0, state[target] + delta);
-        document.getElementById(`${target}-val`).textContent = state[target];
-        render();
-      });
-    });
+  // リセット
+  els.resetBtn.addEventListener('click', () => {
+    state.honba = 0;
+    state.kyotaku = 0;
+    state.scores = { kami: 35.0, self: 35.0, shimo: 35.0 };
+    state.editedOrder = [];
+    state.autoKey = null;
 
-    // 4. 持ち点入力欄
-    PLAYERS.forEach(playerKey => {
-      const el = inputs[playerKey];
-      el.addEventListener('focus', function () {
-        this.select();
-      });
-      el.addEventListener('input', function () {
-        handleScoreEdit(playerKey, this.value);
-      });
-      el.addEventListener('blur', function () {
-        const val = parseScoreInput(this.value);
-        state.scores[playerKey] = val;
-        this.value = val.toFixed(1);
-        render();
-      });
-    });
+    els.honbaVal.textContent = '0';
+    els.kyotakuVal.textContent = '0';
+    els.inputs.kami.value = '35.0';
+    els.inputs.self.value = '35.0';
+    els.inputs.shimo.value = '35.0';
+    updateUI();
+  });
 
-    // 5. リセットボタン
-    document.getElementById('reset-btn').addEventListener('click', () => {
-      state.honba = 0;
-      state.kyotaku = 0;
-      state.scores = { self: 35.0, kamicha: 35.0, shimocha: 35.0 };
-      state.editedOrder = [];
-      state.autoTarget = null;
-
-      document.getElementById('honba-val').textContent = '0';
-      document.getElementById('kyotaku-val').textContent = '0';
-      PLAYERS.forEach(k => {
-        inputs[k].value = '35.0';
-      });
-      updateAutoVisuals();
-      render();
-    });
-
-    // 初期描画
-    render();
-  </script>
+  updateUI();
+})();
+</script>
 </body>
 </html>
