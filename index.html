@@ -95,11 +95,19 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 6px 8px;
+    padding: 5px 8px 6px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
     flex-shrink: 0;
+  }
+
+  .nanjake-note {
+    font-size: 10px;
+    font-weight: 800;
+    color: #f87171;
+    line-height: 1.1;
+    padding-left: 2px;
   }
 
   .seat-row {
@@ -201,19 +209,11 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 4px 8px 6px;
+    padding: 6px 8px;
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 4px;
     flex-shrink: 0;
-  }
-
-  .nanjake-note {
-    font-size: 10px;
-    font-weight: 800;
-    color: #f87171;
-    line-height: 1.1;
-    padding-left: 2px;
   }
 
   .score-grid {
@@ -663,6 +663,7 @@
   <div class="view active" id="mainView">
     <!-- オーラス現在の風・本場・供託・リセット -->
     <div class="top-bar">
+      <div class="nanjake-note">現在、何家？</div>
       <div class="seat-row">
         <div class="seat-group" id="seatGroup">
           <button type="button" class="seat-btn active" data-seat="0">東</button>
@@ -694,7 +695,6 @@
 
     <!-- 素点入力エリア -->
     <div class="score-area">
-      <div class="nanjake-note">現在、何家？</div>
       <div class="score-grid">
         <div class="player-card" id="cardKami">
           <div class="p-head">
@@ -837,7 +837,6 @@
 (() => {
   const WINDS = ['東', '南', '西'];
 
-  // ロン打点テーブル（30符・40符・50符・満貫〜役満 / 60符以上は除外 / 30→40→50符優先）
   const RON_KO_SORTED = [...[
     { pts: 1000, fu: 30, label: '1000点 (1翻30符)' },
     { pts: 1300, fu: 40, label: '1300点 (1翻40符)' },
@@ -941,7 +940,7 @@
   ]].sort((a, b) => (a.gain !== b.gain ? a.gain - b.gain : a.fu - b.fu));
 
   const state = {
-    selfWind: 0, // オーラス現在の自分の風: 0=東, 1=南, 2=西(親)
+    selfWind: 0,
     honba: 0,
     kyotaku: 0,
     tsumoLoss: true,
