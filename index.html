@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>オーラス1位判定 & ルール設定</title>
+<title>オーラス順位判定 & ルール設定</title>
 <style>
   :root {
     --bg: #0a0c10;
@@ -78,7 +78,6 @@
     color: var(--accent-text);
   }
 
-  /* ビュー切替 */
   .view {
     flex: 1;
     display: none;
@@ -91,7 +90,7 @@
     display: flex;
   }
 
-  /* 上部設定バー（自席・本場・供託・リセット） */
+  /* 上部設定バー */
   .top-bar {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -324,16 +323,33 @@
     font-weight: 700;
   }
 
-  /* 1位獲得条件エリア（余白を詰めて視認性確保） */
-  .mj-panel {
+  /* 3Dフリップコンテナ */
+  .flip-scene {
     flex: 1;
+    perspective: 1100px;
+    min-height: 0;
+    cursor: pointer;
+  }
+
+  .mj-panel {
+    width: 100%;
+    height: 100%;
     background: radial-gradient(circle at 50% 45%, var(--felt) 0%, var(--felt-dark) 100%);
     border: 1.5px solid #4b5563;
     border-radius: 10px;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    min-height: 0;
+    transform-style: preserve-3d;
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mj-panel.flipping-a {
+    transform: rotateY(180deg);
+  }
+
+  .mj-panel.flipping-b {
+    transform: rotateY(0deg);
   }
 
   .mj-title {
@@ -342,10 +358,23 @@
     text-align: center;
     font-size: 13px;
     font-weight: 900;
-    letter-spacing: 0.06em;
-    padding: 4px 6px;
+    letter-spacing: 0.05em;
+    padding: 5px 8px;
     border-bottom: 1px solid #4b5563;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     flex-shrink: 0;
+  }
+
+  .flip-pill {
+    font-size: 10px;
+    font-weight: 800;
+    background: var(--accent);
+    color: var(--accent-text);
+    padding: 1px 6px;
+    border-radius: 999px;
   }
 
   .mj-subbar {
@@ -392,7 +421,7 @@
     text-align: center;
   }
 
-  .mj-nameplate.target1 {
+  .mj-nameplate.highlight {
     border-color: var(--accent-bright);
   }
 
@@ -445,7 +474,7 @@
 
   .cond-text {
     text-align: center;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 900;
     color: #fff;
     text-shadow: 0 1px 3px #000, 0 0 6px #000;
@@ -455,7 +484,7 @@
 
   .cond-sub {
     display: block;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 800;
     color: var(--accent-bright);
   }
@@ -464,7 +493,6 @@
     color: #6ee7b7;
   }
 
-  /* 中央情報帯（余白を埋めて情報密度を最適化） */
   .center-info-strip {
     display: flex;
     align-items: center;
@@ -494,7 +522,7 @@
   }
 
   .self-plate {
-    width: 54%;
+    width: 56%;
     background: rgba(15, 18, 25, 0.95);
     border: 1.5px solid var(--accent);
     border-radius: 6px;
@@ -709,72 +737,75 @@
       </div>
 
       <div class="meta-bar">
-        <span class="rank-pill" id="rankSummary">現在: 1位 (起家優先)</span>
+        <span class="rank-pill" id="rankSummary">現在: 1位 (東家)</span>
         <span class="sum-pill" id="sumSummary">合計: 105.0 (基準通り)</span>
       </div>
     </div>
 
-    <!-- 1位獲得条件パネル -->
-    <div class="mj-panel">
-      <div class="mj-title" id="panelTitle">1位獲得条件</div>
-      <div class="mj-subbar">ロンアガリ</div>
+    <!-- フリップ式 順位条件パネル（タップでくるっと切替） -->
+    <div class="flip-scene" id="flipScene" title="タップで次の順位条件に切替">
+      <div class="mj-panel" id="mjPanel">
+        <div class="mj-title">
+          <span id="panelTitle">1位獲得条件</span>
+          <span class="flip-pill" id="flipHint">タップで2位条件へ ↻</span>
+        </div>
+        <div class="mj-subbar">ロンアガリ</div>
 
-      <div class="mj-table">
-        <div class="rivals-row">
-          <!-- 上家 -->
-          <div class="rival-col">
-            <div class="mj-nameplate" id="npKami">
-              <div class="np-top">
-                <span>上家</span>
-                <span class="np-rank" id="npRankKami">3位</span>
+        <div class="mj-table">
+          <div class="rivals-row">
+            <!-- 上家 -->
+            <div class="rival-col">
+              <div class="mj-nameplate" id="npKami">
+                <div class="np-top">
+                  <span>上家</span>
+                  <span class="np-rank" id="npRankKami">3位</span>
+                </div>
+                <div class="np-diff diff-even" id="npDiffKami">点差 ±0</div>
               </div>
-              <div class="np-diff diff-even" id="npDiffKami">点差 ±0</div>
-            </div>
-            <div class="arrow-block">
-              <svg class="arrow-svg" viewBox="0 0 60 26">
-                <path d="M10 2 L24 2 L24 11 L42 11 L42 6 L58 15 L42 24 L42 19 L10 19 Z" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
-              </svg>
-              <div class="cond-text" id="condKami">アガれば1位</div>
-            </div>
-          </div>
-
-          <!-- 下家 -->
-          <div class="rival-col">
-            <div class="mj-nameplate" id="npShimo">
-              <div class="np-top">
-                <span>下家</span>
-                <span class="np-rank" id="npRankShimo">2位</span>
+              <div class="arrow-block">
+                <svg class="arrow-svg" viewBox="0 0 60 26">
+                  <path d="M10 2 L24 2 L24 11 L42 11 L42 6 L58 15 L42 24 L42 19 L10 19 Z" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+                </svg>
+                <div class="cond-text" id="condKami">アガれば条件達成</div>
               </div>
-              <div class="np-diff diff-even" id="npDiffShimo">点差 ±0</div>
             </div>
-            <div class="arrow-block">
-              <svg class="arrow-svg" viewBox="0 0 60 26">
-                <path d="M50 2 L36 2 L36 11 L18 11 L18 6 L2 15 L18 24 L18 19 L50 19 Z" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
-              </svg>
-              <div class="cond-text" id="condShimo">アガれば1位</div>
+
+            <!-- 下家 -->
+            <div class="rival-col">
+              <div class="mj-nameplate" id="npShimo">
+                <div class="np-top">
+                  <span>下家</span>
+                  <span class="np-rank" id="npRankShimo">2位</span>
+                </div>
+                <div class="np-diff diff-even" id="npDiffShimo">点差 ±0</div>
+              </div>
+              <div class="arrow-block">
+                <svg class="arrow-svg" viewBox="0 0 60 26">
+                  <path d="M50 2 L36 2 L36 11 L18 11 L18 6 L2 15 L18 24 L18 19 L50 19 Z" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+                </svg>
+                <div class="cond-text" id="condShimo">アガれば条件達成</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="center-info-strip">
+            <span class="info-chip" id="ruleChip">ツモ損:あり / 1本場:200</span>
+            <span class="info-chip gold" id="roleChip">南3局・子</span>
+          </div>
+
+          <div class="self-row">
+            <div class="self-plate">
+              <div class="self-plate-title">自家（<span id="selfWindText">東</span>）</div>
+              <div class="self-plate-sub" id="selfScoreText">35,000点</div>
             </div>
           </div>
         </div>
 
-        <!-- 中央情報帯 -->
-        <div class="center-info-strip">
-          <span class="info-chip" id="ruleChip">ツモ損:あり / 1本場:200</span>
-          <span class="info-chip gold" id="roleChip">南3局・子</span>
+        <div class="tsumo-bar">ツモアガリ</div>
+        <div class="tsumo-body">
+          <div class="tsumo-main" id="condTsumoMain">アガれば条件達成</div>
+          <div class="tsumo-sub" id="condTsumoSub"></div>
         </div>
-
-        <!-- 自家 -->
-        <div class="self-row">
-          <div class="self-plate">
-            <div class="self-plate-title">自家（<span id="selfWindText">東</span>）</div>
-            <div class="self-plate-sub" id="selfScoreText">35,000点</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="tsumo-bar">ツモアガリ</div>
-      <div class="tsumo-body">
-        <div class="tsumo-main" id="condTsumoMain">アガれば1位</div>
-        <div class="tsumo-sub" id="condTsumoSub"></div>
       </div>
     </div>
   </div>
@@ -811,7 +842,7 @@
     <div class="settings-card">
       <div class="set-title">打点計算基準</div>
       <div class="set-desc">
-        30符・40符（50符以上は除外）を基準とし、同点時は30符を優先して表示します。
+        30符・40符・50符（60符以上は除外）を基準とし、同点時は30符→40符→50符の順で優先します。
       </div>
     </div>
 
@@ -823,14 +854,18 @@
 (() => {
   const WINDS = ['東', '南', '西'];
 
-  // ロン打点テーブル（30符・40符・満貫〜役満 / 同点時は30符優先で昇順ソート）
+  // ロン打点テーブル（30符・40符・50符・満貫〜役満 / 60符以上は除外）
+  // 同点時は 30符 -> 40符 -> 50符 優先
   const RON_KO_CANDIDATES = [
     { pts: 1000, fu: 30, label: '1000点 (1翻30符)' },
     { pts: 1300, fu: 40, label: '1300点 (1翻40符)' },
+    { pts: 1600, fu: 50, label: '1600点 (1翻50符)' },
     { pts: 2000, fu: 30, label: '2000点 (2翻30符)' },
     { pts: 2600, fu: 40, label: '2600点 (2翻40符)' },
+    { pts: 3200, fu: 50, label: '3200点 (2翻50符)' },
     { pts: 3900, fu: 30, label: '3900点 (3翻30符)' },
     { pts: 5200, fu: 40, label: '5200点 (3翻40符)' },
+    { pts: 6400, fu: 50, label: '6400点 (3翻50符)' },
     { pts: 8000, fu: 30, label: '満貫 (8000)' },
     { pts: 12000, fu: 30, label: '跳満 (12000)' },
     { pts: 16000, fu: 30, label: '倍満 (16000)' },
@@ -841,10 +876,13 @@
   const RON_OYA_CANDIDATES = [
     { pts: 1500, fu: 30, label: '1500点 (1翻30符)' },
     { pts: 2000, fu: 40, label: '2000点 (1翻40符)' },
+    { pts: 2400, fu: 50, label: '2400点 (1翻50符)' },
     { pts: 2900, fu: 30, label: '2900点 (2翻30符)' },
     { pts: 3900, fu: 40, label: '3900点 (2翻40符)' },
+    { pts: 4800, fu: 50, label: '4800点 (2翻50符)' },
     { pts: 5800, fu: 30, label: '5800点 (3翻30符)' },
     { pts: 7700, fu: 40, label: '7700点 (3翻40符)' },
+    { pts: 9600, fu: 50, label: '9600点 (3翻50符)' },
     { pts: 12000, fu: 30, label: '満貫 (12000)' },
     { pts: 18000, fu: 30, label: '跳満 (18000)' },
     { pts: 24000, fu: 30, label: '倍満 (24000)' },
@@ -859,14 +897,17 @@
   const RON_KO_SORTED = sortCandidates(RON_KO_CANDIDATES);
   const RON_OYA_SORTED = sortCandidates(RON_OYA_CANDIDATES);
 
-  // ツモ損あり（雀魂式: 1本場=200点基準だが、本場加算は設定値に連動）
+  // ツモ損あり（30符・40符・50符・満貫〜役満 / 30符→40符→50符優先）
   const TSUMO_LOSS_KO = sortCandidates([
     { oyaPay: 500, koPay: 300, gain: 800, fu: 30, label: '300/500' },
     { oyaPay: 700, koPay: 400, gain: 1100, fu: 40, label: '400/700' },
+    { oyaPay: 800, koPay: 400, gain: 1200, fu: 50, label: '400/800' },
     { oyaPay: 1000, koPay: 500, gain: 1500, fu: 30, label: '500/1000' },
     { oyaPay: 1300, koPay: 700, gain: 2000, fu: 40, label: '700/1300' },
+    { oyaPay: 1600, koPay: 800, gain: 2400, fu: 50, label: '800/1600' },
     { oyaPay: 2000, koPay: 1000, gain: 3000, fu: 30, label: '1000/2000' },
     { oyaPay: 2600, koPay: 1300, gain: 3900, fu: 40, label: '1300/2600' },
+    { oyaPay: 3200, koPay: 1600, gain: 4800, fu: 50, label: '1600/3200' },
     { oyaPay: 4000, koPay: 2000, gain: 6000, fu: 30, label: '満貫 (2000/4000)' },
     { oyaPay: 6000, koPay: 3000, gain: 9000, fu: 30, label: '跳満 (3000/6000)' },
     { oyaPay: 8000, koPay: 4000, gain: 12000, fu: 30, label: '倍満 (4000/8000)' },
@@ -877,10 +918,13 @@
   const TSUMO_LOSS_OYA = sortCandidates([
     { koPay: 500, gain: 1000, fu: 30, label: '500オール' },
     { koPay: 700, gain: 1400, fu: 40, label: '700オール' },
+    { koPay: 800, gain: 1600, fu: 50, label: '800オール' },
     { koPay: 1000, gain: 2000, fu: 30, label: '1000オール' },
     { koPay: 1300, gain: 2600, fu: 40, label: '1300オール' },
+    { koPay: 1600, gain: 3200, fu: 50, label: '1600オール' },
     { koPay: 2000, gain: 4000, fu: 30, label: '2000オール' },
     { koPay: 2600, gain: 5200, fu: 40, label: '2600オール' },
+    { koPay: 3200, gain: 6400, fu: 50, label: '3200オール' },
     { koPay: 4000, gain: 8000, fu: 30, label: '満貫 (4000オール)' },
     { koPay: 6000, gain: 12000, fu: 30, label: '跳満 (6000オール)' },
     { koPay: 8000, gain: 16000, fu: 30, label: '倍満 (8000オール)' },
@@ -888,15 +932,17 @@
     { koPay: 16000, gain: 32000, fu: 30, label: '役満 (16000オール)' }
   ]);
 
-  // ツモ損なし（30符・40符・満貫〜役満 / 30符優先）
-  // 自分が子の場合: 満貫は親5000・子3000（合計8000）
+  // ツモ損なし（30符・40符・50符・満貫〜役満 / 30符→40符→50符優先）
   const TSUMO_NOLESS_KO = sortCandidates([
     { oyaPay: 500, koPay: 500, gain: 1000, fu: 30, label: '500/500 (1000)' },
     { oyaPay: 700, koPay: 600, gain: 1300, fu: 40, label: '700/600 (1300)' },
+    { oyaPay: 800, koPay: 800, gain: 1600, fu: 50, label: '800/800 (1600)' },
     { oyaPay: 1000, koPay: 1000, gain: 2000, fu: 30, label: '1000/1000 (2000)' },
     { oyaPay: 1300, koPay: 1300, gain: 2600, fu: 40, label: '1300/1300 (2600)' },
+    { oyaPay: 1600, koPay: 1600, gain: 3200, fu: 50, label: '1600/1600 (3200)' },
     { oyaPay: 2000, koPay: 1900, gain: 3900, fu: 30, label: '2000/1900 (3900)' },
     { oyaPay: 2600, koPay: 2600, gain: 5200, fu: 40, label: '2600/2600 (5200)' },
+    { oyaPay: 3200, koPay: 3200, gain: 6400, fu: 50, label: '3200/3200 (6400)' },
     { oyaPay: 5000, koPay: 3000, gain: 8000, fu: 30, label: '満貫 (親5000/子3000)' },
     { oyaPay: 7000, koPay: 5000, gain: 12000, fu: 30, label: '跳満 (親7000/子5000)' },
     { oyaPay: 10000, koPay: 6000, gain: 16000, fu: 30, label: '倍満 (親10000/子6000)' },
@@ -904,14 +950,16 @@
     { oyaPay: 20000, koPay: 12000, gain: 32000, fu: 30, label: '役満 (親20000/子12000)' }
   ]);
 
-  // 自分が親の場合: 子2人が均等払い（満貫は6000オール）
   const TSUMO_NOLESS_OYA = sortCandidates([
     { koPay: 800, gain: 1600, fu: 30, label: '800オール' },
     { koPay: 1000, gain: 2000, fu: 40, label: '1000オール' },
+    { koPay: 1200, gain: 2400, fu: 50, label: '1200オール' },
     { koPay: 1500, gain: 3000, fu: 30, label: '1500オール' },
     { koPay: 2000, gain: 4000, fu: 40, label: '2000オール' },
+    { koPay: 2400, gain: 4800, fu: 50, label: '2400オール' },
     { koPay: 3000, gain: 6000, fu: 30, label: '3000オール' },
     { koPay: 4000, gain: 8000, fu: 40, label: '4000オール' },
+    { koPay: 4800, gain: 9600, fu: 50, label: '4800オール' },
     { koPay: 6000, gain: 12000, fu: 30, label: '満貫 (6000オール)' },
     { koPay: 9000, gain: 18000, fu: 30, label: '跳満 (9000オール)' },
     { koPay: 12000, gain: 24000, fu: 30, label: '倍満 (12000オール)' },
@@ -927,7 +975,9 @@
     honbaPts: 200,
     scores: { kami: 35.0, self: 35.0, shimo: 35.0 },
     editedOrder: [],
-    autoKey: null
+    autoKey: null,
+    targetMode: 1, // 表示中の目標順位モード (1, 2, 3)
+    flipPhase: false
   };
 
   const els = {
@@ -960,7 +1010,10 @@
     },
     rankSummary: document.getElementById('rankSummary'),
     sumSummary: document.getElementById('sumSummary'),
+    flipScene: document.getElementById('flipScene'),
+    mjPanel: document.getElementById('mjPanel'),
     panelTitle: document.getElementById('panelTitle'),
+    flipHint: document.getElementById('flipHint'),
     ruleChip: document.getElementById('ruleChip'),
     roleChip: document.getElementById('roleChip'),
     npKami: document.getElementById('npKami'),
@@ -1004,7 +1057,22 @@
     return windA < windB;
   }
 
-  function calcRonCondition(targetKey, allPlayers, isSelfOya, honba, kyotaku, honbaPts) {
+  // 指定した目標順位(targetRank: 1, 2, 3)を自分が達成できるか判定する関数
+  // 1位: 自分より上の他家が0人（他家2人に勝つ）
+  // 2位: 自分より上の他家が1人以下（3位にならない＝少なくとも他家1人に勝つ）
+  // 3位: 自分より上の他家が2人以下（常に成立・ラス回避不要）
+  function achievesTargetRank(myPts, myWind, kamiPts, kamiWind, shimoPts, shimoWind, targetRank) {
+    if (targetRank === 3) return true;
+    const beatKami = isHigherRank(myPts, myWind, kamiPts, kamiWind);
+    const beatShimo = isHigherRank(myPts, myWind, shimoPts, shimoWind);
+    if (targetRank === 1) {
+      return beatKami && beatShimo;
+    }
+    // targetRank === 2: 少なくとも1人に勝てば2位以上
+    return beatKami || beatShimo;
+  }
+
+  function calcRonForTarget(targetKey, allPlayers, isSelfOya, honba, kyotaku, honbaPts, targetRank) {
     const selfP = allPlayers.self;
     const shooterP = allPlayers[targetKey];
     const otherKey = targetKey === 'kami' ? 'shimo' : 'kami';
@@ -1014,34 +1082,38 @@
     const honbaBonus = honba * honbaPts;
     const kyotakuBonus = kyotaku * 1000;
 
+    const actionText = targetRank === 1 ? '直撃で1位' : `${targetRank}位確定`;
+
     for (const row of table) {
       const myNewPts = selfP.pts + row.pts + honbaBonus + kyotakuBonus;
       const shooterNewPts = shooterP.pts - row.pts - honbaBonus;
       const otherNewPts = otherP.pts;
 
-      if (
-        isHigherRank(myNewPts, selfP.wind, shooterNewPts, shooterP.wind) &&
-        isHigherRank(myNewPts, selfP.wind, otherNewPts, otherP.wind)
-      ) {
+      const kPts = targetKey === 'kami' ? shooterNewPts : otherNewPts;
+      const sPts = targetKey === 'shimo' ? shooterNewPts : otherNewPts;
+
+      if (achievesTargetRank(myNewPts, selfP.wind, kPts, allPlayers.kami.wind, sPts, allPlayers.shimo.wind, targetRank)) {
         if (row.pts === table[0].pts && honba === 0 && kyotaku === 0) {
-          return { anyHand: true, label: 'アガれば1位', sub: '' };
+          return { anyHand: true, label: `アガれば${targetRank}位`, sub: '' };
         }
         return {
           anyHand: false,
           label: row.label,
-          sub: '直撃で1位'
+          sub: actionText
         };
       }
     }
-    return { anyHand: false, label: '逆転不可', sub: '役満超え必要' };
+    return { anyHand: false, label: '達成不可', sub: '役満超え必要' };
   }
 
-  function calcTsumoCondition(allPlayers, isSelfOya, honba, kyotaku, honbaPts, tsumoLoss) {
+  function calcTsumoForTarget(allPlayers, isSelfOya, honba, kyotaku, honbaPts, tsumoLoss, targetRank) {
     const selfP = allPlayers.self;
     const kamiP = allPlayers.kami;
     const shimoP = allPlayers.shimo;
     const kyotakuBonus = kyotaku * 1000;
     const honbaPerPlayer = honba * honbaPts;
+
+    const actionText = targetRank === 1 ? 'ツモで1位' : `ツモで${targetRank}位`;
 
     if (isSelfOya) {
       const table = tsumoLoss ? TSUMO_LOSS_OYA : TSUMO_NOLESS_OYA;
@@ -1050,16 +1122,13 @@
         const kamiNewPts = kamiP.pts - row.koPay - honbaPerPlayer;
         const shimoNewPts = shimoP.pts - row.koPay - honbaPerPlayer;
 
-        if (
-          isHigherRank(myNewPts, selfP.wind, kamiNewPts, kamiP.wind) &&
-          isHigherRank(myNewPts, selfP.wind, shimoNewPts, shimoP.wind)
-        ) {
+        if (achievesTargetRank(myNewPts, selfP.wind, kamiNewPts, kamiP.wind, shimoNewPts, shimoP.wind, targetRank)) {
           if (row.gain === table[0].gain && honba === 0 && kyotaku === 0) {
-            return { anyHand: true, main: 'アガれば1位', sub: '' };
+            return { anyHand: true, main: `アガれば${targetRank}位`, sub: '' };
           }
           return {
             anyHand: false,
-            main: `${row.label} ツモで1位`,
+            main: `${row.label} ${actionText}`,
             sub: `実収支 +${(row.gain + honbaPerPlayer * 2 + kyotakuBonus).toLocaleString()}点`
           };
         }
@@ -1073,25 +1142,36 @@
         const kamiNewPts = kamiP.pts - kamiPay - honbaPerPlayer;
         const shimoNewPts = shimoP.pts - shimoPay - honbaPerPlayer;
 
-        if (
-          isHigherRank(myNewPts, selfP.wind, kamiNewPts, kamiP.wind) &&
-          isHigherRank(myNewPts, selfP.wind, shimoNewPts, shimoP.wind)
-        ) {
+        if (achievesTargetRank(myNewPts, selfP.wind, kamiNewPts, kamiP.wind, shimoNewPts, shimoP.wind, targetRank)) {
           if (row.gain === table[0].gain && honba === 0 && kyotaku === 0) {
-            return { anyHand: true, main: 'アガれば1位', sub: '' };
+            return { anyHand: true, main: `アガれば${targetRank}位`, sub: '' };
           }
           return {
             anyHand: false,
-            main: `${row.label} ツモで1位`,
+            main: `${row.label} ${actionText}`,
             sub: `実収支 +${(row.gain + honbaPerPlayer * 2 + kyotakuBonus).toLocaleString()}点`
           };
         }
       }
     }
-    return { anyHand: false, main: 'ツモ逆転不可', sub: '役満超え必要' };
+    return { anyHand: false, main: 'ツモ達成不可', sub: '役満超え必要' };
   }
 
-  function updateUI() {
+  // 現在の自分の順位に応じた切替候補リストを返す
+  function getAvailableModes(currentRank) {
+    if (currentRank === 1) return [1, 2, 3];
+    if (currentRank === 2) return [1, 3];
+    return [1, 2]; // 3位のとき
+  }
+
+  function getModeTitle(targetRank, currentRank) {
+    if (currentRank === targetRank) {
+      return `${targetRank}位キープ条件`;
+    }
+    return `${targetRank}位獲得条件`;
+  }
+
+  function updateUI(resetModeToDefault = false) {
     els.honbaLabel.textContent = `本場(${state.honbaPts})`;
     els.ruleChip.textContent = `ツモ損:${state.tsumoLoss ? 'あり' : 'なし'} / 1本場:${state.honbaPts}`;
 
@@ -1149,8 +1229,19 @@
     const rankMap = {};
     sorted.forEach((p, idx) => { rankMap[p.key] = idx + 1; });
 
-    els.rankSummary.textContent = `現在: ${rankMap.self}位 (${WINDS[windSelf]}家)`;
-    els.panelTitle.textContent = rankMap.self === 1 ? '1位キープ・条件確認' : '1位獲得条件';
+    const myRank = rankMap.self;
+    const modes = getAvailableModes(myRank);
+
+    if (resetModeToDefault || !modes.includes(state.targetMode)) {
+      state.targetMode = modes[0];
+    }
+
+    const nextIdx = (modes.indexOf(state.targetMode) + 1) % modes.length;
+    const nextMode = modes[nextIdx];
+
+    els.rankSummary.textContent = `現在: ${myRank}位 (${WINDS[windSelf]}家)`;
+    els.panelTitle.textContent = getModeTitle(state.targetMode, myRank);
+    els.flipHint.textContent = `タップで${getModeTitle(nextMode, myRank)}へ ↻`;
 
     (['kami', 'shimo']).forEach(k => {
       const isKami = k === 'kami';
@@ -1161,15 +1252,15 @@
       const r = rankMap[k];
       rankEl.textContent = `${r}位`;
       rankEl.classList.toggle('r1', r === 1);
-      npEl.classList.toggle('target1', r === 1);
+      npEl.classList.toggle('highlight', r === state.targetMode);
 
       const diff = players.self.pts - players[k].pts;
       diffEl.textContent = formatDiff(diff);
       diffEl.className = 'np-diff ' + (diff > 0 ? 'diff-plus' : diff < 0 ? 'diff-minus' : 'diff-even');
     });
 
-    const ronKami = calcRonCondition('kami', players, isSelfOya, state.honba, state.kyotaku, state.honbaPts);
-    const ronShimo = calcRonCondition('shimo', players, isSelfOya, state.honba, state.kyotaku, state.honbaPts);
+    const ronKami = calcRonForTarget('kami', players, isSelfOya, state.honba, state.kyotaku, state.honbaPts, state.targetMode);
+    const ronShimo = calcRonForTarget('shimo', players, isSelfOya, state.honba, state.kyotaku, state.honbaPts, state.targetMode);
 
     els.condKami.innerHTML = ronKami.anyHand
       ? `<span class="cond-ok">${ronKami.label}</span>`
@@ -1179,11 +1270,36 @@
       ? `<span class="cond-ok">${ronShimo.label}</span>`
       : `${ronShimo.label}<span class="cond-sub">${ronShimo.sub}</span>`;
 
-    const tsumo = calcTsumoCondition(players, isSelfOya, state.honba, state.kyotaku, state.honbaPts, state.tsumoLoss);
+    const tsumo = calcTsumoForTarget(players, isSelfOya, state.honba, state.kyotaku, state.honbaPts, state.tsumoLoss, state.targetMode);
     els.condTsumoMain.textContent = tsumo.main;
     els.condTsumoMain.classList.toggle('cond-ok', tsumo.anyHand);
     els.condTsumoSub.textContent = tsumo.sub;
   }
+
+  // パネルタップでくるっと回転しながら次の順位条件へ切替
+  els.flipScene.addEventListener('click', () => {
+    const players = {
+      kami: { key: 'kami', wind: (state.selfWind + 2) % 3, pts: Math.round(state.scores.kami * 1000) },
+      self: { key: 'self', wind: state.selfWind, pts: Math.round(state.scores.self * 1000) },
+      shimo: { key: 'shimo', wind: (state.selfWind + 1) % 3, pts: Math.round(state.scores.shimo * 1000) }
+    };
+    const sorted = [players.kami, players.self, players.shimo].sort((a, b) =>
+      isHigherRank(a.pts, a.wind, b.pts, b.wind) ? -1 : 1
+    );
+    const myRank = sorted.findIndex(p => p.key === 'self') + 1;
+    const modes = getAvailableModes(myRank);
+    const nextMode = modes[(modes.indexOf(state.targetMode) + 1) % modes.length];
+
+    state.flipPhase = !state.flipPhase;
+    els.mjPanel.classList.remove('flipping-a', 'flipping-b');
+    void els.mjPanel.offsetWidth;
+    els.mjPanel.classList.add(state.flipPhase ? 'flipping-a' : 'flipping-b');
+
+    setTimeout(() => {
+      state.targetMode = nextMode;
+      updateUI(false);
+    }, 150);
+  });
 
   // タブ・戻るボタン
   els.navTabs.forEach(tab => {
@@ -1196,7 +1312,7 @@
     btn.addEventListener('click', () => {
       state.tsumoLoss = btn.dataset.loss === 'true';
       els.tsumoLossBtns.forEach(b => b.classList.toggle('active', b === btn));
-      updateUI();
+      updateUI(false);
     });
   });
 
@@ -1207,7 +1323,7 @@
     els.presetHonbaBtns.forEach(b => {
       b.classList.toggle('active', Number(b.dataset.presetHonba) === clean);
     });
-    updateUI();
+    updateUI(false);
   }
 
   els.presetHonbaBtns.forEach(btn => {
@@ -1224,7 +1340,7 @@
       els.seatBtns.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       state.selfWind = Number(btn.dataset.seat);
-      updateUI();
+      updateUI(true);
     });
   });
 
@@ -1236,11 +1352,11 @@
       state[target] = Math.max(0, state[target] + delta);
       els.honbaVal.textContent = state.honba;
       els.kyotakuVal.textContent = state.kyotaku;
-      updateUI();
+      updateUI(false);
     });
   });
 
-  // 素点入力（2人入力で残り1人自動補完）
+  // 素点入力
   (['kami', 'self', 'shimo']).forEach(key => {
     const input = els.inputs[key];
 
@@ -1269,7 +1385,7 @@
         state.autoKey = null;
       }
 
-      updateUI();
+      updateUI(true);
     });
 
     input.addEventListener('blur', () => {
@@ -1290,10 +1406,10 @@
     els.inputs.kami.value = '35.0';
     els.inputs.self.value = '35.0';
     els.inputs.shimo.value = '35.0';
-    updateUI();
+    updateUI(true);
   });
 
-  updateUI();
+  updateUI(true);
 })();
 </script>
 </body>
