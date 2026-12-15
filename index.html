@@ -119,7 +119,7 @@
     border: 1.5px solid var(--border);
     background: var(--surface-2);
     color: var(--text);
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 800;
     padding: 9px 4px;
     border-radius: 8px;
@@ -201,11 +201,19 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 6px 8px;
+    padding: 4px 8px 6px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
     flex-shrink: 0;
+  }
+
+  .nanjake-note {
+    font-size: 10px;
+    font-weight: 800;
+    color: #f87171;
+    line-height: 1.1;
+    padding-left: 2px;
   }
 
   .score-grid {
@@ -268,7 +276,7 @@
     border-radius: 6px;
     background: var(--surface-2);
     color: #fff;
-    font-size: 19px;
+    font-size: 20px;
     font-weight: 900;
     text-align: center;
     padding: 3px 2px;
@@ -310,7 +318,7 @@
     align-items: center;
     font-size: 11px;
     color: var(--muted);
-    padding: 0 2px;
+    padding: 1px 2px 0;
   }
 
   .rank-pill {
@@ -323,7 +331,7 @@
     font-weight: 700;
   }
 
-  /* 順位条件パネル（タップで切替・鏡文字防止のフェード＆スライド） */
+  /* 順位条件パネル（タップで切替） */
   .panel-wrap {
     flex: 1;
     min-height: 0;
@@ -351,24 +359,24 @@
     background: linear-gradient(180deg, #272c37 0%, #11141a 100%);
     color: #fff;
     text-align: center;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 900;
     letter-spacing: 0.05em;
-    padding: 5px 8px;
+    padding: 6px 8px;
     border-bottom: 1px solid #4b5563;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 7px;
     flex-shrink: 0;
   }
 
   .switch-pill {
-    font-size: 10px;
+    font-size: 10.5px;
     font-weight: 800;
     background: var(--accent);
     color: var(--accent-text);
-    padding: 1px 7px;
+    padding: 2px 8px;
     border-radius: 999px;
   }
 
@@ -376,9 +384,9 @@
     background: linear-gradient(180deg, #e5e7eb 0%, #9ca3af 100%);
     color: #111827;
     text-align: center;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 900;
-    padding: 2px 0;
+    padding: 3px 0;
     border-bottom: 1px solid #4b5563;
     flex-shrink: 0;
   }
@@ -388,7 +396,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 6px 8px 5px;
+    padding: 10px 10px 8px;
     min-height: 0;
   }
 
@@ -396,7 +404,7 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 8px;
+    gap: 10px;
   }
 
   .rival-col {
@@ -404,15 +412,15 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 3px;
+    gap: 5px;
   }
 
   .mj-nameplate {
     width: 100%;
     background: rgba(15, 18, 25, 0.94);
     border: 1.5px solid #9ca3af;
-    border-radius: 6px;
-    padding: 4px 5px;
+    border-radius: 7px;
+    padding: 6px 6px;
     text-align: center;
   }
 
@@ -424,15 +432,15 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 4px;
-    font-size: 12px;
+    gap: 5px;
+    font-size: 13.5px;
     font-weight: 900;
     color: #fff;
   }
 
   .np-rank {
-    font-size: 10px;
-    padding: 0 4px;
+    font-size: 10.5px;
+    padding: 1px 5px;
     border-radius: 3px;
     background: #374151;
     color: #f9fafb;
@@ -444,9 +452,9 @@
   }
 
   .np-diff {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 800;
-    margin-top: 1px;
+    margin-top: 2px;
     font-variant-numeric: tabular-nums;
   }
 
@@ -459,29 +467,31 @@
     flex-direction: column;
     align-items: center;
     width: 100%;
+    margin-top: 2px;
   }
 
   .arrow-svg {
-    width: 48px;
-    height: 20px;
+    width: 56px;
+    height: 24px;
     filter: drop-shadow(0 1px 2px rgba(0,0,0,0.8));
   }
 
   .cond-text {
     text-align: center;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 900;
     color: #fff;
     text-shadow: 0 1px 3px #000, 0 0 6px #000;
-    line-height: 1.22;
-    margin-top: 1px;
+    line-height: 1.28;
+    margin-top: 3px;
   }
 
   .cond-sub {
     display: block;
-    font-size: 10.5px;
+    font-size: 11.5px;
     font-weight: 800;
     color: var(--accent-bright);
+    margin-top: 1px;
   }
 
   .cond-ok {
@@ -492,84 +502,62 @@
     color: #fca5a5;
   }
 
-  .center-info-strip {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    background: rgba(10, 14, 20, 0.78);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 7px;
-    padding: 5px 8px;
-    margin: 2px 0;
-  }
-
-  .info-chip {
-    font-size: 11px;
-    font-weight: 800;
-    color: #e5e7eb;
-    white-space: nowrap;
-  }
-
-  .info-chip.gold {
-    color: var(--accent-bright);
-  }
-
   .self-row {
     display: flex;
     justify-content: center;
   }
 
   .self-plate {
-    width: 56%;
-    background: rgba(15, 18, 25, 0.95);
+    width: 62%;
+    background: rgba(15, 18, 25, 0.96);
     border: 1.5px solid var(--accent);
-    border-radius: 6px;
-    padding: 4px 8px;
+    border-radius: 7px;
+    padding: 6px 10px;
     text-align: center;
   }
 
   .self-plate-title {
-    font-size: 12px;
+    font-size: 13.5px;
     font-weight: 900;
     color: #fff;
   }
 
   .self-plate-sub {
-    font-size: 10px;
+    font-size: 11.5px;
     font-weight: 800;
     color: var(--accent-bright);
+    margin-top: 1px;
   }
 
   .tsumo-bar {
     background: linear-gradient(180deg, var(--accent-bright) 0%, #d97706 100%);
     color: var(--accent-text);
     text-align: center;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 900;
-    padding: 3px 0;
+    padding: 4px 0;
     flex-shrink: 0;
   }
 
   .tsumo-body {
-    background: rgba(8, 24, 16, 0.94);
-    padding: 6px 10px;
+    background: rgba(8, 24, 16, 0.95);
+    padding: 9px 12px;
     text-align: center;
     flex-shrink: 0;
   }
 
   .tsumo-main {
-    font-size: 13.5px;
+    font-size: 15.5px;
     font-weight: 900;
     color: #fff;
     text-shadow: 0 1px 2px #000;
   }
 
   .tsumo-sub {
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 800;
     color: var(--accent-bright);
-    margin-top: 1px;
+    margin-top: 2px;
   }
 
   /* 設定画面 */
@@ -673,13 +661,13 @@
 
   <!-- メイン画面 -->
   <div class="view active" id="mainView">
-    <!-- 自席・本場・供託・リセット -->
+    <!-- オーラス現在の風・本場・供託・リセット -->
     <div class="top-bar">
       <div class="seat-row">
         <div class="seat-group" id="seatGroup">
-          <button type="button" class="seat-btn active" data-seat="0">自席:東</button>
-          <button type="button" class="seat-btn" data-seat="1">自席:南</button>
-          <button type="button" class="seat-btn" data-seat="2">自席:西(親)</button>
+          <button type="button" class="seat-btn active" data-seat="0">東</button>
+          <button type="button" class="seat-btn" data-seat="1">南</button>
+          <button type="button" class="seat-btn" data-seat="2">西(親)</button>
         </div>
         <button type="button" class="reset-btn" id="resetBtn">リセット</button>
       </div>
@@ -706,6 +694,7 @@
 
     <!-- 素点入力エリア -->
     <div class="score-area">
+      <div class="nanjake-note">現在、何家？</div>
       <div class="score-grid">
         <div class="player-card" id="cardKami">
           <div class="p-head">
@@ -785,11 +774,6 @@
                 <div class="cond-text" id="condShimo">-</div>
               </div>
             </div>
-          </div>
-
-          <div class="center-info-strip">
-            <span class="info-chip" id="ruleChip">ツモ損:あり / 1本場:200</span>
-            <span class="info-chip gold" id="roleChip">南3局・子</span>
           </div>
 
           <div class="self-row">
@@ -888,7 +872,6 @@
     { pts: 48000, fu: 30, label: '役満 (48000)' }
   ]].sort((a, b) => (a.pts !== b.pts ? a.pts - b.pts : a.fu - b.fu));
 
-  // ツモ損あり
   const TSUMO_LOSS_KO = [...[
     { oyaPay: 500, koPay: 300, gain: 800, fu: 30, label: '300/500' },
     { oyaPay: 700, koPay: 400, gain: 1100, fu: 40, label: '400/700' },
@@ -923,7 +906,6 @@
     { koPay: 16000, gain: 32000, fu: 30, label: '役満 (16000オール)' }
   ]].sort((a, b) => (a.gain !== b.gain ? a.gain - b.gain : a.fu - b.fu));
 
-  // ツモ損なし
   const TSUMO_NOLESS_KO = [...[
     { oyaPay: 500, koPay: 500, gain: 1000, fu: 30, label: '500/500 (1000)' },
     { oyaPay: 700, koPay: 600, gain: 1300, fu: 40, label: '700/600 (1300)' },
@@ -958,13 +940,8 @@
     { koPay: 24000, gain: 48000, fu: 30, label: '役満 (24000オール)' }
   ]].sort((a, b) => (a.gain !== b.gain ? a.gain - b.gain : a.fu - b.fu));
 
-  // modeKey:
-  // 'gain1' : 1位獲得条件
-  // 'gain2' : 2位獲得条件
-  // 'drop2' : 2位転落条件（自分が1位から2位以下に落ちる条件）
-  // 'drop3' : 3位転落条件（自分が3位＝ラスに落ちる条件）
   const state = {
-    selfWind: 0,
+    selfWind: 0, // オーラス現在の自分の風: 0=東, 1=南, 2=西(親)
     honba: 0,
     kyotaku: 0,
     tsumoLoss: true,
@@ -1011,8 +988,6 @@
     switchHint: document.getElementById('switchHint'),
     ronSubbar: document.getElementById('ronSubbar'),
     tsumoSubbar: document.getElementById('tsumoSubbar'),
-    ruleChip: document.getElementById('ruleChip'),
-    roleChip: document.getElementById('roleChip'),
     npKami: document.getElementById('npKami'),
     npShimo: document.getElementById('npShimo'),
     npRankKami: document.getElementById('npRankKami'),
@@ -1057,7 +1032,7 @@
   function getModesForRank(myRank) {
     if (myRank === 1) return ['drop2', 'drop3'];
     if (myRank === 2) return ['gain1', 'drop3'];
-    return ['gain1', 'gain2']; // 3位のとき
+    return ['gain1', 'gain2'];
   }
 
   function getModeMeta(modeKey) {
@@ -1070,28 +1045,21 @@
     }
   }
 
-  // 自分が目標順位を達成できるか（獲得モード用）
   function achievesGainRank(myPts, myWind, kamiPts, kamiWind, shimoPts, shimoWind, targetRank) {
     const beatKami = isHigherRank(myPts, myWind, kamiPts, kamiWind);
     const beatShimo = isHigherRank(myPts, myWind, shimoPts, shimoWind);
     if (targetRank === 1) return beatKami && beatShimo;
-    return beatKami || beatShimo; // 2位以上（3位回避）
+    return beatKami || beatShimo;
   }
 
-  // 自分が転落ライン（2位以下 or 3位）に落ちるか（転落モード用）
   function isDroppedToOrBelow(myPts, myWind, kamiPts, kamiWind, shimoPts, shimoWind, dropRank) {
     const aboveKami = isHigherRank(kamiPts, kamiWind, myPts, myWind);
     const aboveShimo = isHigherRank(shimoPts, shimoWind, myPts, myWind);
     const higherCount = (aboveKami ? 1 : 0) + (aboveShimo ? 1 : 0);
-    if (dropRank === 2) {
-      // 自分より上の人が1人以上いれば2位以下へ転落
-      return higherCount >= 1;
-    }
-    // dropRank === 3: 自分より上の人が2人いれば3位（ラス）へ転落
+    if (dropRank === 2) return higherCount >= 1;
     return higherCount >= 2;
   }
 
-  // 獲得条件: 自分がアガったときのロン計算
   function calcGainRon(targetKey, allPlayers, isSelfOya, honba, kyotaku, honbaPts, targetRank) {
     const selfP = allPlayers.self;
     const shooterP = allPlayers[targetKey];
@@ -1103,8 +1071,10 @@
     for (const row of table) {
       const myNewPts = selfP.pts + row.pts + honbaBonus + kyotakuBonus;
       const shooterNewPts = shooterP.pts - row.pts - honbaBonus;
-      const kPts = targetKey === 'kami' ? shooterNewPts : otherP.pts;
-      const sPts = targetKey === 'shimo' ? shooterNewPts : otherP.pts;
+      const otherNewPts = otherP.pts;
+
+      const kPts = targetKey === 'kami' ? shooterNewPts : otherNewPts;
+      const sPts = targetKey === 'shimo' ? shooterNewPts : otherNewPts;
 
       if (achievesGainRank(myNewPts, selfP.wind, kPts, allPlayers.kami.wind, sPts, allPlayers.shimo.wind, targetRank)) {
         if (row.pts === table[0].pts && honba === 0 && kyotaku === 0) {
@@ -1120,7 +1090,6 @@
     return { type: 'none', label: '達成不可', sub: '役満超え必要' };
   }
 
-  // 獲得条件: 自分がツモったときの計算
   function calcGainTsumo(allPlayers, isSelfOya, honba, kyotaku, honbaPts, tsumoLoss, targetRank) {
     const selfP = allPlayers.self;
     const kamiP = allPlayers.kami;
@@ -1168,7 +1137,6 @@
     return { type: 'none', main: 'ツモ達成不可', sub: '役満超え必要' };
   }
 
-  // 転落条件: 相手(targetKey)が「自分から直撃ロン」したときに自分がdropRank以下に転落する最小打点
   function calcDropByDirectRon(targetKey, allPlayers, honba, kyotaku, honbaPts, dropRank) {
     const selfP = allPlayers.self;
     const shooterP = allPlayers[targetKey];
@@ -1181,13 +1149,15 @@
     for (const row of table) {
       const myNewPts = selfP.pts - row.pts - honbaBonus;
       const shooterNewPts = shooterP.pts + row.pts + honbaBonus + kyotakuBonus;
-      const kPts = targetKey === 'kami' ? shooterNewPts : otherP.pts;
-      const sPts = targetKey === 'shimo' ? shooterNewPts : otherP.pts;
+      const otherNewPts = otherP.pts;
+
+      const kPts = targetKey === 'kami' ? shooterNewPts : otherNewPts;
+      const sPts = targetKey === 'shimo' ? shooterNewPts : otherNewPts;
 
       if (isDroppedToOrBelow(myNewPts, selfP.wind, kPts, allPlayers.kami.wind, sPts, allPlayers.shimo.wind, dropRank)) {
         return {
           type: 'danger',
-          label: `${row.label}`,
+          label: row.label,
           sub: `直撃で${dropRank}位転落`
         };
       }
@@ -1195,7 +1165,6 @@
     return { type: 'ok', label: '直撃でも転落なし', sub: '役満以下では落ちない' };
   }
 
-  // 転落条件: 上家・下家のどちらかがツモったときに自分がdropRank以下に転落する最小打点
   function calcDropByTsumo(allPlayers, honba, kyotaku, honbaPts, tsumoLoss, dropRank) {
     const selfP = allPlayers.self;
     const kamiP = allPlayers.kami;
@@ -1203,12 +1172,11 @@
     const kyotakuBonus = kyotaku * 1000;
     const honbaPerPlayer = honba * honbaPts;
 
-    let best = null; // { totalGain, text, sub }
+    let best = null;
 
-    ['kami', 'shimo'].forEach(tKey => {
+    (['kami', 'shimo']).forEach(tKey => {
       const tP = allPlayers[tKey];
-      const otherKey = tKey === 'kami' ? 'shimo' : 'kami';
-      const otherP = allPlayers[otherKey];
+      const otherP = allPlayers[tKey === 'kami' ? 'shimo' : 'kami'];
       const isTOya = tP.wind === 2;
 
       if (isTOya) {
@@ -1270,7 +1238,6 @@
 
   function updateUI(resetMode = false) {
     els.honbaLabel.textContent = `本場(${state.honbaPts})`;
-    els.ruleChip.textContent = `ツモ損:${state.tsumoLoss ? 'あり' : 'なし'} / 1本場:${state.honbaPts}`;
 
     const windSelf = state.selfWind;
     const windShimo = (state.selfWind + 1) % 3;
@@ -1286,7 +1253,6 @@
     });
 
     els.selfWindText.textContent = isSelfOya ? '西・親' : WINDS[windSelf];
-    els.roleChip.textContent = isSelfOya ? '南3局・親' : '南3局・子';
 
     const players = {
       kami: { key: 'kami', wind: windKami, pts: Math.round(state.scores.kami * 1000) },
@@ -1402,7 +1368,6 @@
     }
   }
 
-  // パネルタップでフェード＆スライド切替（鏡文字にならない方式）
   els.panelWrap.addEventListener('click', () => {
     const players = {
       kami: { key: 'kami', wind: (state.selfWind + 2) % 3, pts: Math.round(state.scores.kami * 1000) },
@@ -1424,13 +1389,11 @@
     }, 110);
   });
 
-  // タブ・戻るボタン
   els.navTabs.forEach(tab => {
     tab.addEventListener('click', () => switchView(tab.dataset.view));
   });
   els.backToMainBtn.addEventListener('click', () => switchView('mainView'));
 
-  // 設定操作
   els.tsumoLossBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       state.tsumoLoss = btn.dataset.loss === 'true';
@@ -1457,7 +1420,6 @@
     setHonbaPts(els.customHonbaInput.value);
   });
 
-  // 自席切替
   els.seatBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       els.seatBtns.forEach(b => b.classList.remove('active'));
@@ -1467,7 +1429,6 @@
     });
   });
 
-  // 本場・供託カウンター
   els.cntBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.target;
@@ -1479,7 +1440,6 @@
     });
   });
 
-  // 素点入力
   (['kami', 'self', 'shimo']).forEach(key => {
     const input = els.inputs[key];
 
@@ -1516,7 +1476,6 @@
     });
   });
 
-  // リセット
   els.resetBtn.addEventListener('click', () => {
     state.honba = 0;
     state.kyotaku = 0;
